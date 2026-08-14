@@ -1,5 +1,6 @@
 import { exigerUtilisateur } from "@/lib/auth/garde";
 import Rail from "./rail";
+import Guide from "./guide/guide";
 import styles from "./shell.module.css";
 
 /**
@@ -17,6 +18,7 @@ export default async function LayoutApplication({
     <div className={styles.app}>
       <Rail utilisateur={utilisateur} />
       <main className={styles.contenu}>{children}</main>
+      <Guide admin={utilisateur.role === "admin"} />
     </div>
   );
 }

@@ -45,7 +45,7 @@ export default async function PageBord() {
         <span className={styles.date}>{aujourdhui}</span>
       </div>
 
-      <div className={styles.etat}>
+      <div className={styles.etat} data-guide="compteurs">
         <div className={styles.tuile}>
           <span className={styles.cap}>
             <span className={styles.pt} />

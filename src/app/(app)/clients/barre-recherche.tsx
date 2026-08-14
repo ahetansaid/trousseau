@@ -44,7 +44,7 @@ export default function BarreRecherche({ villes }: { villes: string[] }) {
 
   return (
     <div className={styles.outils}>
-      <div className={styles.champRech}>
+      <div className={styles.champRech} data-guide="recherche">
         <svg
           width="14"
           height="14"

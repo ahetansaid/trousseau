@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { seDeconnecter } from "@/app/connexion/actions";
 import type { UtilisateurSession } from "@/lib/types";
 import BasculeTheme from "./bascule-theme";
+import { BoutonGuide } from "./guide/guide";
 import styles from "./shell.module.css";
 
 const ENTREES = [
@@ -24,7 +25,7 @@ export default function Rail({ utilisateur }: { utilisateur: UtilisateurSession 
         <span className={styles.sous}>Répertoire clients</span>
       </div>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} data-guide="navigation">
         {ENTREES.filter((e) => admin || !e.adminSeul).map((e) => {
           const actif = chemin === e.href || chemin.startsWith(e.href + "/");
           return (
@@ -41,8 +42,12 @@ export default function Rail({ utilisateur }: { utilisateur: UtilisateurSession 
       </nav>
 
       <div className={styles.pied}>
+        <BoutonGuide />
+
         <span className={styles.etiquette}>Thème</span>
-        <BasculeTheme />
+        <div data-guide="theme">
+          <BasculeTheme />
+        </div>
 
         <div className={styles.qui}>
           <span className={styles.quiNom}>{utilisateur.nom}</span>

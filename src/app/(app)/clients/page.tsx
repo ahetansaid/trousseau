@@ -64,7 +64,11 @@ export default async function PageClients({
       <div className={styles.tete}>
         <h1>Clients</h1>
         {admin ? (
-          <Link href="/clients/nouveau" className={`${styles.btn} ${styles.btnPrimaire}`}>
+          <Link
+            href="/clients/nouveau"
+            className={`${styles.btn} ${styles.btnPrimaire}`}
+            data-guide="nouveau-client"
+          >
             Nouveau client
           </Link>
         ) : null}
@@ -78,7 +82,7 @@ export default async function PageClients({
             {lignes.length} {pluriel(lignes.length, "client")}
             {filtre ? " trouvé" + (lignes.length > 1 ? "s" : "") : ""}
           </p>
-          <div className={styles.liste}>
+          <div className={styles.liste} data-guide="liste">
             {lignes.map((c, i) => (
               <Link
                 key={c.id}

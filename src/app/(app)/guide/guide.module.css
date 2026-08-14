@@ -1,0 +1,218 @@
+/* ─────────── projecteur ─────────── */
+
+/*
+  Le voile et le trou ne font qu'un : une ombre portée démesurée assombrit
+  tout sauf le rectangle de la cible. Bien plus fluide à animer qu'un
+  découpage, et le déplacement d'une cible à l'autre devient un glissement.
+*/
+.projecteur {
+  position: fixed;
+  z-index: 80;
+  border-radius: 11px;
+  box-shadow: 0 0 0 9999px rgba(8, 20, 31, .74);
+  pointer-events: none;
+  transition:
+    top .5s var(--ressort),
+    left .5s var(--ressort),
+    width .5s var(--ressort),
+    height .5s var(--ressort),
+    opacity .3s ease;
+  animation: allumer .45s ease both;
+}
+@keyframes allumer {
+  from { box-shadow: 0 0 0 9999px rgba(8, 20, 31, 0); }
+}
+
+.halo {
+  position: fixed;
+  z-index: 81;
+  border-radius: 11px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  transition:
+    top .5s var(--ressort),
+    left .5s var(--ressort),
+    width .5s var(--ressort),
+    height .5s var(--ressort);
+}
+.halo::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: pulser 2.4s ease-out infinite;
+}
+@keyframes pulser {
+  0% { opacity: .5; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.06); }
+}
+
+/* voile plein quand aucune cible n'est visée */
+.voilePlein {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(8, 20, 31, .74);
+  animation: paraitre .35s ease both;
+}
+@keyframes paraitre {
+  from { opacity: 0; }
+}
+
+/* ─────────── bulle ─────────── */
+
+.bulle {
+  position: fixed;
+  z-index: 82;
+  width: min(23rem, calc(100vw - 2rem));
+  background: var(--surface);
+  border: 1px solid var(--trait-fort);
+  border-radius: 13px;
+  box-shadow: var(--om-3);
+  padding: 1.15rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  transition: top .5s var(--ressort), left .5s var(--ressort);
+}
+.bulle.entree { animation: surgir .42s var(--rebond) both; }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+}
+
+.bulleCentree {
+  position: fixed;
+  z-index: 82;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(26rem, calc(100vw - 2rem));
+  background: var(--surface);
+  border: 1px solid var(--trait-fort);
+  border-radius: 15px;
+  box-shadow: var(--om-3);
+  padding: 1.7rem 1.6rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  animation: surgirCentre .5s var(--rebond) both;
+}
+@keyframes surgirCentre {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(.94); }
+}
+
+/* petite pointe orientée vers la cible */
+.pointe {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-left: 1px solid var(--trait-fort);
+  border-top: 1px solid var(--trait-fort);
+  transform: rotate(45deg);
+}
+.pointeHaut { top: -7px; }
+.pointeBas { bottom: -7px; transform: rotate(225deg); }
+.pointeGauche { left: -7px; transform: rotate(-45deg); }
+.pointeDroite { right: -7px; transform: rotate(135deg); }
+
+/* ─────────── contenu ─────────── */
+
+.compteur {
+  font-size: .64rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+}
+.titre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  margin: 0;
+  line-height: 1.3;
+}
+.bulleCentree .titre { font-family: var(--serif); font-size: 1.5rem; letter-spacing: -.01em; }
+.texte {
+  margin: 0;
+  font-size: .87rem;
+  line-height: 1.65;
+  color: var(--sourdine);
+}
+
+.jauge {
+  display: flex;
+  gap: 4px;
+  margin-top: .15rem;
+}
+.jauge i {
+  height: 3px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--trait);
+  transition: background .35s ease;
+}
+.jauge i.faite { background: var(--accent); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .3rem;
+}
+.actions .espace { margin-left: auto; }
+
+.btn {
+  border: 1px solid var(--trait-fort);
+  background: var(--surface);
+  color: var(--encre);
+  padding: .42rem .85rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 500;
+  transition: background .2s, transform .22s var(--ressort);
+}
+.btn:hover { background: var(--surface-2); transform: translateY(-1px); }
+.btnPrimaire { background: var(--accent); border-color: var(--accent); color: #FFF; font-weight: 600; }
+.btnPrimaire:hover { background: var(--accent); filter: brightness(1.1); }
+.btnDiscret {
+  border: 0;
+  background: none;
+  color: var(--sourdine);
+  padding: .42rem .2rem;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.btnDiscret:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ─────────── bouton de rappel dans le rail ─────────── */
+
+.rappel {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: 100%;
+  border: 1px solid var(--trait);
+  background: var(--surface-2);
+  color: var(--sourdine);
+  border-radius: 7px;
+  padding: .42rem .6rem;
+  cursor: pointer;
+  font-size: .78rem;
+  transition: background .2s, color .2s, border-color .2s, transform .22s var(--ressort);
+}
+.rappel:hover {
+  background: var(--surface);
+  color: var(--encre);
+  border-color: var(--trait-fort);
+  transform: translateY(-1px);
+}
+.rappel svg { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .projecteur, .halo, .bulle { transition: none; }
+  .halo::after { animation: none; }
+}
