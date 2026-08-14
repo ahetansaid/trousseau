@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { client, element, typeElement } from "@/lib/db/schema";
 import { exigerUtilisateur } from "@/lib/auth/garde";
 import { noter } from "@/lib/journal";
-import { fabriquerCsv, reponseCsv, dateFichier } from "@/lib/csv";
+import { fabriquerCsv, reponseCsv, dateFichier, dateIso } from "@/lib/csv";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +97,7 @@ export async function GET(requete: Request) {
       l.documents,
       l.acces,
       l.prochaine,
-      l.creeLe.toISOString().slice(0, 10),
+      dateIso(l.creeLe),
     ]),
   );
 

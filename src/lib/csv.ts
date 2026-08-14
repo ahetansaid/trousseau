@@ -33,3 +33,16 @@ export function reponseCsv(nom: string, contenu: string): Response {
 export function dateFichier(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+/**
+ * Date en AAAA-MM-JJ, quelle que soit la forme reçue.
+ *
+ * Le pilote HTTP de Neon rend les horodatages tantôt en objet Date, tantôt en
+ * chaîne selon la colonne. Appeler toIsoString() à l'aveugle casse dans le
+ * second cas — ce qui est précisément arrivé sur l'export des clients.
+ */
+export function dateIso(valeur: Date | string | null | undefined): string {
+  if (!valeur) return "";
+  if (valeur instanceof Date) return valeur.toISOString().slice(0, 10);
+  return String(valeur).slice(0, 10);
+}
