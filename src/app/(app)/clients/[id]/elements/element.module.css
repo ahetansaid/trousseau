@@ -1,0 +1,221 @@
+.zone { max-width: 52rem; animation: monter .55s var(--ressort) both; }
+
+.retour {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: .82rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+.retour:hover { text-decoration: underline; text-underline-offset: 3px; }
+.retour .f { transition: transform .25s var(--rebond); display: inline-block; }
+.retour:hover .f { transform: translateX(-3px); }
+
+.tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.3rem;
+}
+.tete h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.026em; margin: 0; }
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  box-shadow: var(--om-1);
+  overflow: hidden;
+}
+
+.bandeauType {
+  padding: .85rem 1.6rem;
+  background: var(--accent-doux);
+  border-bottom: 1px solid var(--trait);
+  font-size: .82rem;
+  color: var(--accent);
+  display: flex;
+  gap: .5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.bandeauType b { font-weight: 600; }
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.15rem 1.6rem;
+  padding: 1.5rem 1.7rem;
+}
+.champ { display: flex; flex-direction: column; gap: .32rem; }
+.champLarge { grid-column: 1 / -1; }
+.champ label {
+  font-size: .71rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--sourdine);
+  font-weight: 600;
+}
+.req { color: var(--critique); }
+.champ input,
+.champ select,
+.champ textarea {
+  padding: .55rem .75rem;
+  border: 1px solid var(--trait);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 100%;
+  font-family: inherit;
+  transition: border-color .22s, box-shadow .22s;
+}
+.champ textarea { resize: vertical; min-height: 4.5rem; }
+.champ input:focus,
+.champ select:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-doux);
+}
+.champ input:disabled,
+.champ select:disabled,
+.champ textarea:disabled {
+  background: var(--surface-2);
+  color: var(--sourdine);
+}
+.mono { font-family: var(--mono); font-size: .88rem; letter-spacing: .02em; }
+.aide { font-size: .72rem; color: var(--sourdine); line-height: 1.5; }
+.faute { font-size: .76rem; color: var(--critique); }
+.champFaute input, .champFaute select { border-color: var(--critique); }
+
+.lien {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 0;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lien:hover { opacity: .75; }
+.lien:disabled { opacity: .5; cursor: default; }
+
+.boiteSecret {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--trait);
+  border-radius: 8px;
+  background: var(--surface-2);
+  min-height: 40px;
+}
+.points { display: flex; gap: 4px; flex: 1; }
+.points i { width: 6px; height: 6px; border-radius: 50%; background: var(--sourdine); opacity: .55; }
+.valeurRevelee {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  animation: monter .3s var(--ressort) both;
+}
+.refuse { color: var(--sourdine); font-size: .8rem; font-style: italic; }
+
+.pied {
+  padding: 1.05rem 1.7rem;
+  border-top: 1px solid var(--trait);
+  background: var(--surface-2);
+  display: flex;
+  gap: .6rem;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.erreur {
+  margin: 0;
+  padding: .6rem .8rem;
+  border-radius: 8px;
+  background: var(--critique-doux);
+  color: var(--critique);
+  font-size: .84rem;
+  grid-column: 1 / -1;
+}
+
+.btn {
+  border: 1px solid var(--trait-fort);
+  background: var(--surface);
+  color: var(--encre);
+  padding: .46rem .9rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+  transition: background .2s, transform .22s var(--ressort), box-shadow .22s;
+}
+.btn:hover { background: var(--surface-2); transform: translateY(-1px); box-shadow: var(--om-1); }
+.btnPrimaire { background: var(--accent); border-color: var(--accent); color: #FFF; font-weight: 600; }
+.btnPrimaire:hover { background: var(--accent); filter: brightness(1.1); }
+.btnPrimaire:disabled { opacity: .6; cursor: default; transform: none; }
+.btnDanger { color: var(--critique); border-color: var(--trait); }
+.btnDanger:hover { background: var(--critique-doux); border-color: var(--critique); }
+
+.puce {
+  display: inline-block;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+  padding: .13rem .5rem;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.puceOk { background: var(--ok-doux); color: var(--ok); }
+.puceAttention { background: var(--attention-doux); color: var(--attention); }
+.puceCritique { background: var(--critique-doux); color: var(--critique); }
+.puceNeutre { background: var(--surface-2); color: var(--sourdine); }
+.puceAccent { background: var(--accent-doux); color: var(--accent); }
+
+/* ── choix du type ── */
+
+.titre { font-size: 1.5rem; font-weight: 700; letter-spacing: -.026em; margin: 0 0 .4rem; }
+.sousTitre { color: var(--sourdine); font-size: .88rem; margin: 0 0 1.6rem; max-width: 60ch; }
+
+.rubrique {
+  font-size: .67rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--sourdine);
+  margin: 1.6rem 0 .7rem;
+}
+.rubrique:first-of-type { margin-top: 0; }
+
+.grilleTypes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+  gap: .7rem;
+}
+.typeCarte {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  padding: .95rem 1.05rem;
+  box-shadow: var(--om-1);
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  animation: monter .5s var(--ressort) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+.typeCarte:hover { transform: translateY(-3px); box-shadow: var(--om-2); border-color: var(--accent); }
+.typeNom { font-weight: 600; font-size: .93rem; }
+.typeInfo { font-size: .75rem; color: var(--sourdine); }

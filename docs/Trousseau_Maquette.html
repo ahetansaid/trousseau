@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trousseau - Maquette des ecrans</title>
+<style>
+  :root {
+    --fond:        #F2F3EF;
+    --surface:     #FFFFFF;
+    --surface-2:   #F7F8F4;
+    --encre:       #15304A;
+    --sourdine:    #67727E;
+    --trait:       #E1E2DA;
+    --trait-fort:  #C7C9BF;
+    --accent:      #1B5E8C;
+    --accent-doux: #E5EFF6;
+    --ok:          #2C7355;
+    --ok-doux:     #E3F0EA;
+    --attention:   #9E5D14;
+    --attention-doux: #F8EBDB;
+    --critique:    #9C3826;
+    --critique-doux:  #F8E4E0;
+
+    --om-1: 0 1px 2px rgba(21,48,74,.05), 0 1px 3px rgba(21,48,74,.04);
+    --om-2: 0 6px 24px rgba(21,48,74,.10), 0 1px 3px rgba(21,48,74,.06);
+    --om-3: 0 24px 64px rgba(21,48,74,.22), 0 4px 12px rgba(21,48,74,.10);
+
+    --ressort: cubic-bezier(.21, 1.02, .36, 1);
+    --rebond:  cubic-bezier(.34, 1.56, .64, 1);
+
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --serif: "Iowan Old Style", Georgia, "Times New Roman", serif;
+    --mono: "Cascadia Mono", "SF Mono", ui-monospace, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond:        #0E1216;
+      --surface:     #161C22;
+      --surface-2:   #1D242B;
+      --encre:       #E4E8EC;
+      --sourdine:    #929CA7;
+      --trait:       #29313A;
+      --trait-fort:  #3C4650;
+      --accent:      #5CA8D6;
+      --accent-doux: #16303F;
+      --ok:          #5CB08D;
+      --ok-doux:     #14302A;
+      --attention:   #D5964A;
+      --attention-doux: #33260F;
+      --critique:    #DB7963;
+      --critique-doux:  #351C17;
+      --om-1: 0 1px 2px rgba(0,0,0,.35);
+      --om-2: 0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.3);
+      --om-3: 0 24px 64px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --fond:        #0E1216;
+    --surface:     #161C22;
+    --surface-2:   #1D242B;
+    --encre:       #E4E8EC;
+    --sourdine:    #929CA7;
+    --trait:       #29313A;
+    --trait-fort:  #3C4650;
+    --accent:      #5CA8D6;
+    --accent-doux: #16303F;
+    --ok:          #5CB08D;
+    --ok-doux:     #14302A;
+    --attention:   #D5964A;
+    --attention-doux: #33260F;
+    --critique:    #DB7963;
+    --critique-doux:  #351C17;
+    --om-1: 0 1px 2px rgba(0,0,0,.35);
+    --om-2: 0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.3);
+    --om-3: 0 24px 64px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0; background: var(--fond); color: var(--encre);
+    font-family: var(--sans); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  /* ═══════════ mouvement ═══════════ */
+
+  @keyframes monter  { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes glisser { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes eclore  { 0% { opacity:0; transform: translate(-50%,-50%) scale(0); }
+                       62% { opacity:1; transform: translate(-50%,-50%) scale(1.32); }
+                       100% { opacity:1; transform: translate(-50%,-50%) scale(1); } }
+  @keyframes tracer  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes halo    { 0% { opacity:.5; transform: translate(-50%,-50%) scale(1); }
+                       70%,100% { opacity:0; transform: translate(-50%,-50%) scale(2.7); } }
+  @keyframes surgir  { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes voile   { from { opacity: 0; } to { opacity: 1; } }
+
+  .anime .ent   { animation: monter .6s var(--ressort) both;  animation-delay: calc(var(--i,0) * 60ms); }
+  .anime .ent-x { animation: glisser .48s var(--ressort) both; animation-delay: calc(var(--i,0) * 42ms); }
+
+  /* ═══════════ ossature ═══════════ */
+
+  .app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+
+  .rail {
+    background: var(--surface); border-right: 1px solid var(--trait);
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  }
+  .marque { padding: 1.35rem 1.25rem 1.15rem; display: flex; flex-direction: column; gap: .1rem; }
+  .marque .nom { font-family: var(--serif); font-size: 1.42rem; letter-spacing: -.012em; }
+  .marque .sous { font-size: .66rem; letter-spacing: .15em; text-transform: uppercase; color: var(--sourdine); }
+
+  .btn-chercher {
+    margin: 0 .85rem .9rem; padding: .5rem .7rem; display: flex; align-items: center; gap: .5rem;
+    background: var(--surface-2); border: 1px solid var(--trait); border-radius: 7px;
+    color: var(--sourdine); cursor: pointer; font-size: .84rem; text-align: left;
+    transition: border-color .22s, background .22s, transform .22s var(--ressort);
+  }
+  .btn-chercher:hover { border-color: var(--trait-fort); background: var(--surface); transform: translateY(-1px); }
+  .btn-chercher .k {
+    margin-left: auto; font-size: .68rem; font-family: var(--mono);
+    border: 1px solid var(--trait-fort); border-radius: 4px; padding: .05rem .3rem; opacity: .8;
+  }
+
+  nav { padding: 0 .6rem; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+    padding: .55rem .68rem; border: 0; background: none; width: 100%;
+    text-align: left; cursor: pointer; border-radius: 7px; color: var(--sourdine); font-weight: 500;
+    position: relative; transition: background .2s, color .2s;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--encre); }
+  .nav-item[aria-current="true"] { background: var(--accent-doux); color: var(--accent); font-weight: 600; }
+  .nav-item[aria-current="true"]::before {
+    content: ""; position: absolute; left: -.6rem; top: 20%; bottom: 20%; width: 3px;
+    background: var(--accent); border-radius: 0 3px 3px 0;
+  }
+  .nav-item .compte {
+    font-size: .72rem; font-variant-numeric: tabular-nums; background: var(--surface-2);
+    padding: .06rem .42rem; border-radius: 20px; min-width: 1.5rem; text-align: center;
+  }
+  .nav-item[aria-current="true"] .compte { background: var(--surface); }
+  .nav-item .compte.vif { background: var(--critique); color: var(--surface); font-weight: 700; }
+
+  .rail-pied { margin-top: auto; padding: 1rem; border-top: 1px solid var(--trait); display: flex; flex-direction: column; gap: .5rem; }
+  .rail-pied .lbl { font-size: .63rem; letter-spacing: .13em; text-transform: uppercase; color: var(--sourdine); }
+  .bascule { display: flex; border: 1px solid var(--trait); border-radius: 7px; padding: 2px; background: var(--surface-2); gap: 2px; }
+  .bascule button {
+    flex: 1; border: 0; background: none; padding: .35rem .3rem; cursor: pointer;
+    font-size: .78rem; color: var(--sourdine); border-radius: 5px;
+    transition: background .25s var(--ressort), color .25s;
+  }
+  .bascule button[aria-pressed="true"] { background: var(--surface); color: var(--encre); font-weight: 600; box-shadow: var(--om-1); }
+
+  main { padding: 1.9rem 2.1rem 4rem; min-width: 0; }
+  .zone { max-width: 60rem; }
+
+  /* ═══════════ éléments partagés ═══════════ */
+
+  .tete-vue { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tete-vue h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.028em; margin: 0; }
+  .tete-vue .date { font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; color: var(--sourdine); }
+
+  .rubrique {
+    font-size: .67rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 700;
+    color: var(--sourdine); margin-bottom: .7rem; display: flex; justify-content: space-between; align-items: baseline;
+  }
+
+  .carte {
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 10px;
+    box-shadow: var(--om-1); overflow: hidden;
+  }
+
+  .puce {
+    display: inline-block; font-size: .68rem; font-weight: 600; letter-spacing: .03em;
+    padding: .13rem .5rem; border-radius: 20px; white-space: nowrap;
+  }
+  .pu-ok { background: var(--ok-doux); color: var(--ok); }
+  .pu-attention { background: var(--attention-doux); color: var(--attention); }
+  .pu-critique { background: var(--critique-doux); color: var(--critique); }
+  .pu-neutre { background: var(--surface-2); color: var(--sourdine); }
+  .pu-accent { background: var(--accent-doux); color: var(--accent); }
+
+  .btn {
+    border: 1px solid var(--trait-fort); background: var(--surface); color: var(--encre);
+    padding: .46rem .85rem; border-radius: 7px; cursor: pointer; font-size: .84rem; font-weight: 500;
+    transition: background .2s, transform .22s var(--ressort), box-shadow .22s;
+  }
+  .btn:hover { background: var(--surface-2); transform: translateY(-1px); box-shadow: var(--om-1); }
+  .btn-primaire { background: var(--accent); border-color: var(--accent); color: #FFF; font-weight: 600; }
+  .btn-primaire:hover { background: var(--accent); filter: brightness(1.1); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primaire { color: #0B1015; } }
+  :root[data-theme="dark"] .btn-primaire { color: #0B1015; }
+  .btn-lien {
+    border: 0; background: none; color: var(--accent); padding: .2rem; cursor: pointer;
+    font-size: .82rem; font-weight: 500; transition: opacity .2s;
+  }
+  .btn-lien:hover { opacity: .72; text-decoration: underline; text-underline-offset: 3px; }
+  .retour { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; }
+  .retour:hover { text-decoration: none; }
+  .retour .f { transition: transform .25s var(--rebond); display: inline-block; }
+  .retour:hover .f { transform: translateX(-3px); }
+
+  .jeton {
+    width: 38px; height: 38px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; font-weight: 700; font-size: .82rem; letter-spacing: -.02em;
+    background: var(--surface-2); color: var(--sourdine); border: 1px solid var(--trait);
+    transition: border-color .25s, color .25s;
+  }
+  .jeton.j-critique { border-color: var(--critique); color: var(--critique); background: var(--critique-doux); }
+  .jeton.j-attention { border-color: var(--attention); color: var(--attention); background: var(--attention-doux); }
+
+  .vide { padding: 2.5rem 1.5rem; text-align: center; color: var(--sourdine); font-size: .88rem; }
+
+  /* ═══════════ tableau de bord ═══════════ */
+
+  /* sélecteur de fenêtre */
+  .segments { display: inline-flex; border: 1px solid var(--trait); border-radius: 8px; padding: 2px; background: var(--surface); gap: 2px; box-shadow: var(--om-1); }
+  .segments button {
+    border: 0; background: none; padding: .38rem .72rem; cursor: pointer; font-size: .79rem;
+    color: var(--sourdine); border-radius: 6px; white-space: nowrap;
+    transition: background .28s var(--ressort), color .22s;
+  }
+  .segments button:hover { color: var(--encre); }
+  .segments button[aria-pressed="true"] { background: var(--encre); color: var(--fond); font-weight: 600; }
+
+  /* bandeau de tête : anneau + indicateurs */
+  .entete-bord { display: grid; grid-template-columns: 244px 1fr; gap: .85rem; margin-bottom: 1.5rem; align-items: stretch; }
+
+  .carte-anneau {
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 11px;
+    padding: 1.15rem; box-shadow: var(--om-1); display: flex; gap: 1.05rem; align-items: center;
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .carte-anneau:hover { transform: translateY(-3px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .anneau-boite { position: relative; width: 92px; height: 92px; flex: none; }
+  .anneau { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anneau circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .anneau .piste { stroke: var(--surface-2); }
+  .anneau .arc { transition: stroke-dasharray 1.05s var(--ressort); }
+  .arc-ok { stroke: var(--ok); }
+  .arc-att { stroke: var(--attention); }
+  .arc-cri { stroke: var(--critique); }
+  .anneau-centre {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .05rem; pointer-events: none;
+  }
+  .anneau-centre .pc { font-size: 1.35rem; font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .anneau-centre .u { font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--sourdine); }
+  .legende { display: flex; flex-direction: column; gap: .42rem; min-width: 0; }
+  .leg { display: flex; align-items: center; gap: .5rem; font-size: .77rem; color: var(--sourdine); }
+  .leg .b { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .leg .n { font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; min-width: 1.1rem; }
+  .leg-ok .b { background: var(--ok); }
+  .leg-att .b { background: var(--attention); }
+  .leg-cri .b { background: var(--critique); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: .85rem; }
+  .kpi {
+    position: relative; overflow: hidden; background: var(--surface);
+    border: 1px solid var(--trait); border-radius: 11px; padding: 1.1rem 1.2rem 1rem;
+    box-shadow: var(--om-1); display: flex; flex-direction: column; gap: .08rem;
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .kpi:hover { transform: translateY(-3px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .kpi .cap { display: flex; align-items: center; gap: .45rem; font-size: .73rem; color: var(--sourdine); font-weight: 500; }
+  .kpi .pt { width: 7px; height: 7px; border-radius: 50%; background: var(--trait-fort); flex: none; }
+  .kpi .val { font-size: 2.35rem; font-weight: 700; letter-spacing: -.048em; line-height: 1.14; font-variant-numeric: tabular-nums; }
+  .kpi .pied { font-size: .74rem; color: var(--sourdine); }
+  .kpi.k-critique .val { color: var(--critique); }  .kpi.k-critique .pt { background: var(--critique); }
+  .kpi.k-attention .val { color: var(--attention); } .kpi.k-attention .pt { background: var(--attention); }
+  .kpi.k-ok .pt { background: var(--ok); }
+  .kpi .onde { position: absolute; inset: auto -30% -72% auto; width: 132px; height: 132px; border-radius: 50%; background: currentColor; opacity: .055; pointer-events: none; }
+  .kpi.k-critique .onde { color: var(--critique); }
+  .kpi.k-attention .onde { color: var(--attention); }
+  .kpi.k-ok .onde { color: var(--ok); }
+
+  .frise-carte { background: var(--surface); border: 1px solid var(--trait); border-radius: 11px; padding: 1.3rem 1.7rem 1.1rem; box-shadow: var(--om-1); margin-bottom: 2.2rem; }
+  .frise-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2.7rem; }
+  .frise-tete .lbl { font-size: .67rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 700; color: var(--sourdine); }
+  .frise-tete .cnt { font-size: .78rem; color: var(--sourdine); }
+
+  .frise { position: relative; height: 74px; }
+  .rail-temps { position: absolute; left: 0; right: 0; top: 26px; height: 2px; border-radius: 2px; background: var(--trait); transform-origin: left; }
+  .anime .rail-temps { animation: tracer .72s var(--ressort) both; }
+  .borne { position: absolute; top: 34px; font-size: .66rem; color: var(--sourdine); transform: translateX(-50%); white-space: nowrap; letter-spacing: .04em; }
+  .cran { position: absolute; top: 21px; width: 1px; height: 12px; background: var(--trait); }
+  .auj { position: absolute; top: 12px; width: 2px; height: 30px; background: var(--encre); border-radius: 2px; }
+  .auj-lbl { position: absolute; top: -2px; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+
+  .pastille {
+    position: absolute; top: 27px; width: 13px; height: 13px; border-radius: 50%;
+    border: 2.5px solid var(--surface); cursor: pointer; padding: 0;
+    transform: translate(-50%,-50%); transition: transform .3s var(--rebond), box-shadow .25s;
+  }
+  .anime .pastille { animation: eclore .55s var(--rebond) both; animation-delay: calc(.3s + var(--i,0) * 65ms); }
+  .pastille:hover, .pastille:focus-visible, .pastille.vive { transform: translate(-50%,-50%) scale(1.5); z-index: 4; box-shadow: 0 0 0 4px var(--accent-doux); }
+  .pastille.p-critique { background: var(--critique); }
+  .pastille.p-attention { background: var(--attention); }
+  .pastille.p-ok { background: var(--accent); }
+  .pulse { position: absolute; top: 27px; width: 13px; height: 13px; border-radius: 50%; background: var(--attention); pointer-events: none; opacity: 0; transform: translate(-50%,-50%); }
+  .anime .pulse { animation: halo 2.4s ease-out .9s 2 both; }
+
+  .bulle {
+    position: absolute; bottom: 150%; left: 50%; transform: translateX(-50%) translateY(5px);
+    background: var(--encre); color: var(--fond); padding: .38rem .62rem; border-radius: 6px;
+    font-size: .72rem; white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--om-2);
+    transition: opacity .18s, transform .22s var(--rebond);
+  }
+  .bulle b { display: block; font-weight: 600; }
+  .pastille:hover .bulle, .pastille:focus-visible .bulle { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ═══════════ lignes d'échéance ═══════════ */
+
+  .ech-liste { display: flex; flex-direction: column; gap: .55rem; margin-bottom: 2.2rem; }
+  .ech-item {
+    position: relative; overflow: hidden; display: grid;
+    grid-template-columns: 4px 4.4rem 1fr auto; align-items: center; gap: 0 1.2rem;
+    width: 100%; text-align: left; color: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 10px;
+    padding: .92rem 1.15rem .92rem 0; box-shadow: var(--om-1);
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .ech-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--trait-fort); }
+  .ech-item.b-critique::before { background: var(--critique); }
+  .ech-item.b-attention::before { background: var(--attention); }
+  .ech-item.b-ok::before { background: var(--accent); }
+  .ech-item:hover, .ech-item.surligne { transform: translateY(-2px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .ech-item:hover .fleche { opacity: 1; transform: translateX(3px); }
+  .ech-jours { grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; padding-left: 1.15rem; }
+  .ech-jours .val { font-size: 1.72rem; font-weight: 700; letter-spacing: -.048em; font-variant-numeric: tabular-nums; }
+  .ech-jours .unite { font-size: .61rem; letter-spacing: .07em; text-transform: uppercase; color: var(--sourdine); margin-top: .3rem; }
+  .j-critique .val { color: var(--critique); }
+  .j-attention .val { color: var(--attention); }
+  .j-ok .val { color: var(--sourdine); }
+  .ech-corps { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+  .ech-titre { font-weight: 600; font-size: .95rem; letter-spacing: -.005em; }
+  .ech-sous { font-size: .78rem; color: var(--sourdine); }
+  .fleche { color: var(--sourdine); opacity: 0; transition: opacity .22s, transform .28s var(--rebond); font-size: 1.1rem; }
+
+  .ech-liste.discrete .ech-item { padding: .6rem 1.15rem .6rem 0; box-shadow: none; background: none; border-color: transparent; }
+  .ech-liste.discrete .ech-item::before { background: var(--trait); }
+  .ech-liste.discrete .ech-item:hover { background: var(--surface); border-color: var(--trait); transform: none; box-shadow: var(--om-1); }
+  .ech-liste.discrete .ech-jours .val { font-size: 1.1rem; font-weight: 600; color: var(--sourdine); }
+  .ech-liste.discrete .ech-titre { font-weight: 500; font-size: .88rem; color: var(--sourdine); }
+  .ech-liste.discrete .ech-item:hover .ech-titre { color: var(--encre); }
+
+  /* grille principale du tableau de bord */
+  .bord-grille { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.6rem; align-items: start; margin-bottom: 2rem; }
+  .colonne-cote { display: flex; flex-direction: column; gap: 1.3rem; }
+
+  .panneau {
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 11px;
+    box-shadow: var(--om-1); padding: 1.1rem 1.2rem 1.15rem;
+  }
+  .panneau-titre { font-size: .66rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 700; color: var(--sourdine); margin-bottom: .95rem; display: flex; justify-content: space-between; align-items: baseline; }
+
+  .repart { display: flex; flex-direction: column; gap: .7rem; }
+  .rep-ligne { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; align-items: baseline; }
+  .rep-nom { font-size: .81rem; }
+  .rep-n { font-size: .81rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sourdine); }
+  .rep-piste { grid-column: 1 / -1; height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .rep-piste i {
+    display: block; height: 100%; border-radius: 3px; background: var(--accent);
+    transform-origin: left; transform: scaleX(0);
+    transition: transform .85s var(--ressort);
+  }
+  .rep-ligne.acces .rep-piste i { background: var(--encre); opacity: .55; }
+
+  .surv { display: flex; flex-direction: column; gap: .3rem; }
+  .surv-item {
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: .7rem;
+    width: 100%; text-align: left; color: inherit; cursor: pointer; background: none;
+    border: 0; border-radius: 8px; padding: .5rem .45rem;
+    transition: background .22s;
+  }
+  .surv-item:hover { background: var(--surface-2); }
+  .surv-item .jeton { width: 30px; height: 30px; border-radius: 8px; font-size: .68rem; }
+  .surv-nom { font-size: .84rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .surv-del { font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .fil { display: flex; flex-direction: column; gap: .62rem; }
+  .fil-ligne { display: flex; gap: .9rem; align-items: baseline; font-size: .81rem; }
+  .fil-ligne .t { color: var(--sourdine); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.2rem; }
+  .fil-ligne .q { color: var(--sourdine); }
+  .fil-ligne .q b { color: var(--encre); font-weight: 600; }
+  .calme { background: var(--ok-doux); border: 1px solid var(--trait); border-radius: 11px; padding: 1.5rem 1.6rem; color: var(--ok); font-size: .92rem; margin-bottom: 2.2rem; }
+
+  /* ═══════════ clients ═══════════ */
+
+  .outils { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.1rem; }
+  .champ-rech { position: relative; flex: 1; min-width: 210px; max-width: 25rem; }
+  .champ-rech input {
+    width: 100%; padding: .55rem .85rem .55rem 2.1rem; border: 1px solid var(--trait);
+    border-radius: 8px; background: var(--surface); transition: border-color .22s, box-shadow .22s;
+  }
+  .champ-rech input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-doux); }
+  .champ-rech svg { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--sourdine); }
+  select.filtre { padding: .55rem .7rem; border: 1px solid var(--trait); border-radius: 8px; background: var(--surface); }
+
+  .cli-liste { display: flex; flex-direction: column; gap: .5rem; }
+  .cli-item {
+    display: grid; grid-template-columns: 38px 1fr auto auto; align-items: center; gap: 1rem;
+    width: 100%; text-align: left; color: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 10px;
+    padding: .8rem 1.1rem; box-shadow: var(--om-1);
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .cli-item:hover { transform: translateY(-2px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .cli-item:hover .jeton { border-color: var(--accent); color: var(--accent); }
+  .cli-corps { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+  .cli-nom { font-weight: 600; font-size: .96rem; letter-spacing: -.008em; }
+  .cli-sous { font-size: .78rem; color: var(--sourdine); }
+  .cli-stats { display: flex; gap: 1.3rem; align-items: center; }
+  .cli-stat { display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+  .cli-stat .n { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .cli-stat .l { font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; color: var(--sourdine); }
+  .cli-ech { min-width: 6.4rem; text-align: right; font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ═══════════ fiche ═══════════ */
+
+  .fiche-tete {
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 12px;
+    padding: 1.5rem 1.7rem; box-shadow: var(--om-1); margin-bottom: 1.6rem;
+    display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+  }
+  .fiche-id { display: flex; gap: 1.05rem; align-items: flex-start; min-width: 0; }
+  .fiche-tete .jeton { width: 54px; height: 54px; border-radius: 12px; font-size: 1.1rem; }
+  .fiche-tete .nom { font-family: var(--serif); font-size: 1.75rem; letter-spacing: -.012em; margin: 0 0 .45rem; line-height: 1.1; }
+  .attrs { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .83rem; color: var(--sourdine); margin-top: .85rem; }
+  .attrs b { color: var(--encre); font-weight: 600; }
+
+  .onglets { position: relative; display: flex; gap: .3rem; border-bottom: 1px solid var(--trait); margin-bottom: 1.2rem; }
+  .onglet {
+    border: 0; background: none; padding: .6rem .9rem; cursor: pointer; color: var(--sourdine);
+    font-weight: 500; font-size: .88rem; display: flex; align-items: center; gap: .45rem;
+    transition: color .22s;
+  }
+  .onglet[aria-selected="true"] { color: var(--encre); font-weight: 600; }
+  .onglet .n { font-size: .68rem; background: var(--surface-2); border-radius: 20px; padding: .05rem .42rem; font-variant-numeric: tabular-nums; }
+  .onglet[aria-selected="true"] .n { background: var(--accent-doux); color: var(--accent); }
+  .glisseur {
+    position: absolute; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px;
+    transition: left .35s var(--ressort), width .35s var(--ressort);
+  }
+
+  .el-liste { display: flex; flex-direction: column; gap: .5rem; }
+  .el-item {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1.1rem;
+    width: 100%; text-align: left; color: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 10px;
+    padding: .85rem 1.15rem; box-shadow: var(--om-1);
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .el-item:hover { transform: translateY(-2px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .el-item:hover .fleche { opacity: 1; transform: translateX(3px); }
+  .el-corps { display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
+  .el-titre { font-weight: 600; font-size: .94rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .el-ref { font-size: .78rem; color: var(--sourdine); font-family: var(--mono); }
+
+  /* ═══════════ élément ═══════════ */
+
+  .bandeau-type {
+    padding: .85rem 1.6rem; background: var(--accent-doux); border-bottom: 1px solid var(--trait);
+    font-size: .82rem; color: var(--accent); display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap;
+  }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem 1.6rem; padding: 1.4rem 1.6rem; }
+  .champ { display: flex; flex-direction: column; gap: .32rem; }
+  .champ label { font-size: .71rem; letter-spacing: .06em; text-transform: uppercase; color: var(--sourdine); font-weight: 600; }
+  .champ label .req { color: var(--critique); }
+  .champ input, .champ select {
+    padding: .55rem .75rem; border: 1px solid var(--trait); border-radius: 8px;
+    background: var(--surface); width: 100%; transition: border-color .22s, box-shadow .22s;
+  }
+  .champ input:focus, .champ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-doux); }
+  .champ input:disabled, .champ select:disabled { background: var(--surface-2); color: var(--sourdine); }
+  .champ .aide { font-size: .72rem; color: var(--sourdine); }
+  .form-pied { padding: 1.05rem 1.6rem; border-top: 1px solid var(--trait); background: var(--surface-2); display: flex; gap: .6rem; justify-content: flex-end; }
+
+  .secret-boite {
+    display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem;
+    border: 1px solid var(--trait); border-radius: 8px; background: var(--surface-2); min-height: 40px;
+  }
+  .secret-boite .valeur { font-family: var(--mono); font-size: .88rem; letter-spacing: .04em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .secret-boite .valeur.ouvert { animation: surgir .35s var(--ressort) both; }
+  .points { display: flex; gap: 4px; flex: 1; }
+  .points i { width: 6px; height: 6px; border-radius: 50%; background: var(--sourdine); opacity: .55; }
+  .refuse { color: var(--sourdine); font-size: .8rem; font-style: italic; }
+
+  /* ═══════════ administration ═══════════ */
+
+  .types-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: .75rem; margin-bottom: 2.2rem; }
+  .type-carte {
+    background: var(--surface); border: 1px solid var(--trait); border-radius: 11px;
+    padding: 1rem 1.15rem; box-shadow: var(--om-1); display: flex; flex-direction: column; gap: .55rem;
+    transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+  }
+  .type-carte:hover { transform: translateY(-3px); box-shadow: var(--om-2); border-color: var(--trait-fort); }
+  .type-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+  .type-nom { font-weight: 600; font-size: .93rem; }
+  .type-code { font-family: var(--mono); font-size: .72rem; color: var(--sourdine); }
+  .type-champs { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .type-pied { display: flex; justify-content: space-between; align-items: center; font-size: .74rem; color: var(--sourdine); padding-top: .35rem; border-top: 1px solid var(--trait); }
+
+  .tab-simple { width: 100%; border-collapse: collapse; }
+  .tab-simple th { text-align: left; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--sourdine); font-weight: 700; padding: .7rem 1.1rem; border-bottom: 1px solid var(--trait); background: var(--surface-2); }
+  .tab-simple td { padding: .78rem 1.1rem; border-bottom: 1px solid var(--trait); }
+  .tab-simple tr:last-child td { border-bottom: 0; }
+  .defile { overflow-x: auto; }
+
+  /* ═══════════ palette de recherche ═══════════ */
+
+  .palette { position: fixed; inset: 0; z-index: 90; display: grid; place-items: start center; padding: 12vh 1rem 1rem; }
+  .palette[hidden] { display: none; }
+  .voile { position: absolute; inset: 0; background: rgba(11,17,22,.42); backdrop-filter: blur(3px); animation: voile .22s ease both; }
+  .palette-boite {
+    position: relative; width: min(37rem, 100%); background: var(--surface);
+    border: 1px solid var(--trait-fort); border-radius: 14px; box-shadow: var(--om-3);
+    overflow: hidden; animation: surgir .3s var(--ressort) both;
+  }
+  .palette-haut { display: flex; align-items: center; gap: .7rem; padding: .95rem 1.1rem; border-bottom: 1px solid var(--trait); }
+  .palette-haut svg { color: var(--sourdine); flex: none; }
+  .palette-haut input { flex: 1; border: 0; background: none; font-size: 1rem; }
+  .palette-haut input:focus { outline: none; }
+  .palette-res { max-height: 48vh; overflow-y: auto; padding: .45rem; }
+  .p-groupe { font-size: .63rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sourdine); font-weight: 700; padding: .6rem .75rem .35rem; }
+  .p-res {
+    display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+    border: 0; background: none; color: inherit; padding: .55rem .75rem; border-radius: 8px; cursor: pointer;
+  }
+  .p-res[data-actif="true"] { background: var(--accent-doux); }
+  .p-res .ico { width: 26px; height: 26px; border-radius: 7px; background: var(--surface-2); display: grid; place-items: center; font-size: .66rem; font-weight: 700; color: var(--sourdine); flex: none; }
+  .p-res[data-actif="true"] .ico { background: var(--surface); color: var(--accent); }
+  .p-res .txt { display: flex; flex-direction: column; min-width: 0; }
+  .p-res .t1 { font-weight: 600; font-size: .89rem; }
+  .p-res .t2 { font-size: .75rem; color: var(--sourdine); }
+  .p-res .ent { margin-left: auto; font-size: .72rem; color: var(--sourdine); opacity: 0; }
+  .p-res[data-actif="true"] .ent { opacity: 1; }
+  .palette-pied { padding: .6rem 1.1rem; border-top: 1px solid var(--trait); background: var(--surface-2); font-size: .72rem; color: var(--sourdine); display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .palette-pied kbd { font-family: var(--mono); border: 1px solid var(--trait-fort); border-radius: 4px; padding: 0 .28rem; font-size: .7rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }
+
+  @media (max-width: 62rem) {
+    .app { grid-template-columns: 1fr; }
+    .rail { position: static; height: auto; }
+    nav { flex-direction: row; flex-wrap: wrap; padding-bottom: .8rem; }
+    .nav-item { width: auto; }
+    .nav-item[aria-current="true"]::before { display: none; }
+    main { padding: 1.3rem 1rem 3rem; }
+    .entete-bord { grid-template-columns: 1fr; }
+    .bord-grille { grid-template-columns: 1fr; gap: 1.2rem; }
+    .colonne-cote { flex-direction: row; flex-wrap: wrap; }
+    .colonne-cote .panneau { flex: 1 1 260px; }
+  }
+  @media (max-width: 34rem) {
+    .ech-item { grid-template-columns: 4px 3.5rem 1fr; gap: 0 .9rem; }
+    .ech-jours { padding-left: .9rem; }
+    .ech-jours .val { font-size: 1.45rem; }
+    .fleche { display: none; }
+    .cli-item { grid-template-columns: 38px 1fr; gap: .8rem; }
+    .cli-stats, .cli-ech { grid-column: 2; justify-content: flex-start; text-align: left; }
+    .fil-ligne { flex-direction: column; gap: .1rem; }
+    .frise-carte { padding: 1.1rem 1.1rem .9rem; }
+    .borne { font-size: .6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="rail">
+    <div class="marque">
+      <span class="nom">Trousseau</span>
+      <span class="sous">Répertoire clients</span>
+    </div>
+
+    <button type="button" class="btn-chercher" id="ouvrir-palette">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      Rechercher
+      <span class="k">Ctrl K</span>
+    </button>
+
+    <nav id="nav"></nav>
+
+    <div class="rail-pied">
+      <span class="lbl">Connecté en tant que</span>
+      <div class="bascule" id="bascule-role">
+        <button type="button" data-role="admin" aria-pressed="true">Admin</button>
+        <button type="button" data-role="lecteur" aria-pressed="false">Lecteur</button>
+      </div>
+      <span class="lbl" id="note-role"></span>
+    </div>
+  </aside>
+
+  <main id="vue"></main>
+</div>
+
+<div class="palette" id="palette" hidden>
+  <div class="voile" data-fermer="1"></div>
+  <div class="palette-boite" role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div class="palette-haut">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="pq" type="text" placeholder="Client, document, numéro…" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="palette-res" id="pres"></div>
+    <div class="palette-pied">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> naviguer</span>
+      <span><kbd>⏎</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var AUJOURDHUI = new Date(2026, 7, 13);
+
+  var TYPES = {
+    RCCM: { libelle: "Registre du Commerce", categorie: "document", echeance: true, champs: [
+      { cle: "numero", libelle: "Numéro RCCM", type: "texte", requis: true },
+      { cle: "tribunal", libelle: "Tribunal", type: "texte" },
+      { cle: "forme", libelle: "Forme juridique", type: "liste", options: ["SARL", "SA", "SAS", "Établissement"] }]},
+    IFU: { libelle: "Identifiant Fiscal Unique", categorie: "document", echeance: false, champs: [
+      { cle: "numero", libelle: "Numéro IFU", type: "texte", requis: true },
+      { cle: "regime", libelle: "Régime fiscal", type: "liste", options: ["Réel", "Forfait", "Exonéré"] }]},
+    CNI: { libelle: "Carte d'identité", categorie: "document", echeance: true, champs: [
+      { cle: "numero", libelle: "Numéro de la pièce", type: "texte", requis: true },
+      { cle: "npi", libelle: "NPI rattaché", type: "texte" }]},
+    CONTRAT: { libelle: "Contrat de prestation", categorie: "document", echeance: true, champs: [
+      { cle: "objet", libelle: "Objet", type: "texte" },
+      { cle: "montant", libelle: "Montant (FCFA)", type: "nombre" }]},
+    PERNUM: { libelle: "Compte PERNUM", categorie: "acces", echeance: false, champs: [
+      { cle: "identifiant", libelle: "Identifiant", type: "texte", requis: true },
+      { cle: "mot_de_passe", libelle: "Mot de passe", type: "secret" },
+      { cle: "npi", libelle: "NPI rattaché", type: "texte" }]},
+    BANQUE: { libelle: "Compte bancaire", categorie: "acces", echeance: false, champs: [
+      { cle: "banque", libelle: "Banque", type: "texte", requis: true },
+      { cle: "rib", libelle: "RIB", type: "texte" },
+      { cle: "titulaire", libelle: "Titulaire", type: "texte" }]},
+    HEBERGEMENT: { libelle: "Hébergement web", categorie: "acces", echeance: true, champs: [
+      { cle: "fournisseur", libelle: "Fournisseur", type: "texte", requis: true },
+      { cle: "url_panneau", libelle: "URL du panneau", type: "url" },
+      { cle: "identifiant", libelle: "Identifiant", type: "texte" },
+      { cle: "mot_de_passe", libelle: "Mot de passe", type: "secret" }]},
+    DOMAINE: { libelle: "Nom de domaine", categorie: "acces", echeance: true, champs: [
+      { cle: "domaine", libelle: "Domaine", type: "texte", requis: true },
+      { cle: "bureau", libelle: "Bureau d'enregistrement", type: "texte" },
+      { cle: "mot_de_passe", libelle: "Mot de passe", type: "secret" }]},
+    MOMO: { libelle: "Mobile money", categorie: "acces", echeance: false, champs: [
+      { cle: "operateur", libelle: "Opérateur", type: "liste", options: ["MTN MoMo", "Moov Money", "Celtiis Cash"] },
+      { cle: "numero", libelle: "Numéro", type: "texte", requis: true },
+      { cle: "code", libelle: "Code secret", type: "secret" }]},
+    RESEAU: { libelle: "Réseau social", categorie: "acces", echeance: false, champs: [
+      { cle: "plateforme", libelle: "Plateforme", type: "liste", options: ["Facebook", "Instagram", "LinkedIn", "TikTok", "X"] },
+      { cle: "identifiant", libelle: "Identifiant", type: "texte" },
+      { cle: "mot_de_passe", libelle: "Mot de passe", type: "secret" }]}
+  };
+
+  var CLIENTS = [
+    { id: 1, nom: "SOGEBAT SARL", type: "société", ville: "Cotonou", tel: "+229 01 97 42 18 30", email: "contact@sogebat.bj", statut: "actif", depuis: "2024-03-11" },
+    { id: 2, nom: "Marc Adjovi", type: "particulier", ville: "Porto-Novo", tel: "+229 01 96 55 20 74", email: "m.adjovi@gmail.com", statut: "actif", depuis: "2023-11-02" },
+    { id: 3, nom: "Pharmacie La Grâce", type: "société", ville: "Abomey-Calavi", tel: "+229 01 95 30 88 12", email: "lagrace.pharma@yahoo.fr", statut: "actif", depuis: "2025-01-20" },
+    { id: 4, nom: "Établissement Kossou & Fils", type: "société", ville: "Parakou", tel: "+229 01 66 14 07 55", email: "kossoufils@gmail.com", statut: "actif", depuis: "2024-08-29" },
+    { id: 5, nom: "GLOBAL TRANS Bénin", type: "société", ville: "Cotonou", tel: "+229 01 97 03 61 09", email: "admin@globaltrans.bj", statut: "actif", depuis: "2025-05-14" },
+    { id: 6, nom: "Cabinet Dossou Conseil", type: "société", ville: "Porto-Novo", tel: "+229 01 94 77 25 41", email: "cabinet@dossou-conseil.bj", statut: "actif", depuis: "2023-06-05" },
+    { id: 7, nom: "Aïcha Bio Tchané", type: "particulier", ville: "Cotonou", tel: "+229 01 62 40 19 88", email: "aicha.biot@gmail.com", statut: "inactif", depuis: "2022-09-17" }
+  ];
+
+  var ELEMENTS = [
+    { id: 101, client: 1, type: "RCCM", libelle: "RCCM SOGEBAT SARL", emission: "2021-08-28", expiration: "2026-08-28",
+      donnees: { numero: "RB/COT/21 B 4471", tribunal: "Tribunal de Cotonou", forme: "SARL" } },
+    { id: 102, client: 1, type: "IFU", libelle: "IFU SOGEBAT", emission: "2021-09-03", expiration: null,
+      donnees: { numero: "3202145880712", regime: "Réel" } },
+    { id: 103, client: 1, type: "HEBERGEMENT", libelle: "Hébergement sogebat.bj", emission: "2025-10-02", expiration: "2026-10-02",
+      donnees: { fournisseur: "OVH", url_panneau: "https://www.ovh.com/manager", identifiant: "sogebat-ovh", mot_de_passe: "Kp7#tR2vNq!8xLm" } },
+    { id: 104, client: 1, type: "PERNUM", libelle: "Compte PERNUM SOGEBAT", emission: "2024-04-19", expiration: null,
+      donnees: { identifiant: "sogebat.sarl", mot_de_passe: "Bj!2026#Sog4bat", npi: "1 2891 4470 0033" } },
+    { id: 105, client: 1, type: "DOMAINE", libelle: "sogebat.bj", emission: "2024-02-14", expiration: "2027-02-14",
+      donnees: { domaine: "sogebat.bj", bureau: "OVH", mot_de_passe: "Ov#Sog2024!bj" } },
+
+    { id: 201, client: 2, type: "CNI", libelle: "Carte d'identité — Marc Adjovi", emission: "2016-07-12", expiration: "2026-07-12",
+      donnees: { numero: "CNI-0294417", npi: "2 1904 8823 0117" } },
+    { id: 202, client: 2, type: "BANQUE", libelle: "Compte Ecobank", emission: "2023-11-08", expiration: null,
+      donnees: { banque: "Ecobank Bénin", rib: "BJ066 01001 004421870115 82", titulaire: "Marc Adjovi" } },
+    { id: 203, client: 2, type: "MOMO", libelle: "MTN MoMo — ligne principale", emission: "2022-02-14", expiration: null,
+      donnees: { operateur: "MTN MoMo", numero: "+229 01 96 55 20 74", code: "4417" } },
+    { id: 204, client: 2, type: "CONTRAT", libelle: "Contrat site vitrine — Adjovi", emission: "2025-12-20", expiration: "2026-12-20",
+      donnees: { objet: "Refonte et maintenance du site", montant: "350000" } },
+
+    { id: 301, client: 3, type: "CONTRAT", libelle: "Contrat maintenance site", emission: "2025-09-05", expiration: "2026-09-05",
+      donnees: { objet: "Maintenance et hébergement du site vitrine", montant: "480000" } },
+    { id: 302, client: 3, type: "RCCM", libelle: "RCCM Pharmacie La Grâce", emission: "2023-02-17", expiration: "2028-02-17",
+      donnees: { numero: "RB/ABC/23 A 1180", tribunal: "Tribunal d'Abomey-Calavi", forme: "Établissement" } },
+    { id: 303, client: 3, type: "RESEAU", libelle: "Page Facebook officielle", emission: "2025-02-01", expiration: null,
+      donnees: { plateforme: "Facebook", identifiant: "lagrace.pharma@yahoo.fr", mot_de_passe: "Ph@rm2025-LG!" } },
+    { id: 304, client: 3, type: "DOMAINE", libelle: "lagrace-pharma.bj", emission: "2024-10-22", expiration: "2026-10-22",
+      donnees: { domaine: "lagrace-pharma.bj", bureau: "Gandi", mot_de_passe: "Lg!2024#Ph" } },
+
+    { id: 401, client: 4, type: "DOMAINE", libelle: "kossou-fils.com", emission: "2023-08-20", expiration: "2026-08-20",
+      donnees: { domaine: "kossou-fils.com", bureau: "Namecheap", mot_de_passe: "Nc#4Ks0u!2023" } },
+    { id: 402, client: 4, type: "IFU", libelle: "IFU Kossou & Fils", emission: "2019-05-30", expiration: null,
+      donnees: { numero: "3201905337041", regime: "Forfait" } },
+
+    { id: 501, client: 5, type: "RCCM", libelle: "RCCM GLOBAL TRANS", emission: "2022-04-11", expiration: "2027-04-11",
+      donnees: { numero: "RB/COT/22 B 6602", tribunal: "Tribunal de Cotonou", forme: "SA" } },
+    { id: 502, client: 5, type: "MOMO", libelle: "Moov Money — caisse", emission: "2025-05-20", expiration: null,
+      donnees: { operateur: "Moov Money", numero: "+229 01 97 03 61 09", code: "8820" } },
+    { id: 503, client: 5, type: "DOMAINE", libelle: "globaltrans.bj", emission: "2023-09-18", expiration: "2026-09-18",
+      donnees: { domaine: "globaltrans.bj", bureau: "OVH", mot_de_passe: "Gt#Dom2023!bj" } },
+
+    { id: 601, client: 6, type: "IFU", libelle: "IFU Cabinet Dossou", emission: "2018-01-15", expiration: null,
+      donnees: { numero: "3201801119274", regime: "Réel" } },
+    { id: 602, client: 6, type: "PERNUM", libelle: "Compte PERNUM Cabinet", emission: "2024-10-07", expiration: null,
+      donnees: { identifiant: "cabinet.dossou", mot_de_passe: "Cd!Pernum#2024", npi: "1 1806 2214 0089" } },
+    { id: 603, client: 6, type: "HEBERGEMENT", libelle: "Hébergement dossou-conseil.bj", emission: "2025-11-28", expiration: "2026-11-28",
+      donnees: { fournisseur: "Hostinger", url_panneau: "https://hpanel.hostinger.com", identifiant: "dossou_adm", mot_de_passe: "Ht!9zQ4wLp#31" } },
+    { id: 604, client: 6, type: "CONTRAT", libelle: "Contrat annuel — Cabinet Dossou", emission: "2025-11-15", expiration: "2026-11-15",
+      donnees: { objet: "Assistance informatique et sauvegarde", montant: "1200000" } },
+
+    { id: 701, client: 7, type: "CNI", libelle: "Carte d'identité — Aïcha Bio Tchané", emission: "2019-03-22", expiration: "2029-03-22",
+      donnees: { numero: "CNI-0761208", npi: "2 2203 7719 0455" } }
+  ];
+
+  var JOURNAL = [
+    { quand: "13/08 08:42", qui: "Vous", quoi: "Consultation du mot de passe", cible: "Hébergement sogebat.bj", grave: true },
+    { quand: "13/08 08:40", qui: "Vous", quoi: "Connexion", cible: "—", grave: false },
+    { quand: "12/08 17:15", qui: "Assistant", quoi: "Connexion", cible: "—", grave: false },
+    { quand: "12/08 16:58", qui: "Vous", quoi: "Modification", cible: "Contrat maintenance site — Pharmacie La Grâce", grave: false },
+    { quand: "12/08 11:20", qui: "Vous", quoi: "Création", cible: "Compte PERNUM Cabinet — Cabinet Dossou Conseil", grave: false },
+    { quand: "11/08 09:33", qui: "Vous", quoi: "Création client", cible: "GLOBAL TRANS Bénin", grave: false }
+  ];
+
+  /* ─────── utilitaires ─────── */
+
+  var MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+
+  function dateFr(iso) {
+    if (!iso) return "—";
+    var p = iso.split("-");
+    return parseInt(p[2], 10) + " " + MOIS[parseInt(p[1], 10) - 1] + " " + p[0];
+  }
+  function jours(iso) {
+    if (!iso) return null;
+    var p = iso.split("-");
+    return Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - AUJOURDHUI) / 86400000);
+  }
+  function niveau(j) { return j === null ? "aucun" : j < 0 ? "critique" : j <= 30 ? "attention" : "ok"; }
+  function texteDelai(j) {
+    if (j === null) return "Sans échéance";
+    if (j < 0) return "Expiré depuis " + Math.abs(j) + " j";
+    if (j === 0) return "Expire aujourd'hui";
+    return "Dans " + j + " j";
+  }
+  function ech(e) { var j = jours(e.expiration); return { j: j, n: niveau(j) }; }
+  function client(id) { for (var i = 0; i < CLIENTS.length; i++) if (CLIENTS[i].id === id) return CLIENTS[i]; }
+  function element(id) { for (var i = 0; i < ELEMENTS.length; i++) if (ELEMENTS[i].id === id) return ELEMENTS[i]; }
+  function elementsDe(id) { return ELEMENTS.filter(function (e) { return e.client === id; }); }
+  function ecarte(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function initiales(nom) {
+    var m = nom.replace(/[^A-Za-zÀ-ÿ ]/g, " ").trim().split(/\s+/).filter(function (x) { return x.length > 1; });
+    return ((m[0] || "?").charAt(0) + (m[1] ? m[1].charAt(0) : "")).toUpperCase();
+  }
+  function pireDe(id) {
+    var v = elementsDe(id).filter(function (e) { return e.expiration; }).map(function (e) { return jours(e.expiration); });
+    return v.length ? Math.min.apply(null, v) : null;
+  }
+
+  /* ─────── état ─────── */
+
+  var etat = { vue: "bord", role: "admin", client: null, element: null, onglet: "document",
+               fenetre: 183, recalcul: false,
+               recherche: "", filtre: "tous", reveles: {}, pal: { ouvert: false, q: "", idx: 0, res: [] } };
+
+  var VUES = [
+    { cle: "bord", titre: "Tableau de bord" },
+    { cle: "clients", titre: "Clients" },
+    { cle: "admin", titre: "Administration", adminSeul: true }
+  ];
+
+  /* ─────── navigation ─────── */
+
+  function rendreNav() {
+    var urgents = ELEMENTS.filter(function (e) { var n = ech(e).n; return n === "critique" || n === "attention"; }).length;
+    var h = "";
+    VUES.forEach(function (v) {
+      if (v.adminSeul && etat.role !== "admin") return;
+      var actif = etat.vue === v.cle || (v.cle === "clients" && (etat.vue === "fiche" || etat.vue === "element"));
+      var badge = "";
+      if (v.cle === "bord" && urgents) badge = '<span class="compte vif">' + urgents + "</span>";
+      if (v.cle === "clients") badge = '<span class="compte">' + CLIENTS.length + "</span>";
+      h += '<button type="button" class="nav-item" data-vue="' + v.cle + '" aria-current="' + actif + '">' +
+           "<span>" + v.titre + "</span>" + badge + "</button>";
+    });
+    document.getElementById("nav").innerHTML = h;
+
+    document.querySelectorAll("#bascule-role button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.role === etat.role));
+    });
+    document.getElementById("note-role").textContent =
+      etat.role === "admin" ? "Accès complet" : "Consultation seule, sans les mots de passe";
+  }
+
+  /* ─────── vue : tableau de bord ─────── */
+
+  var FENETRES = [{ j: 30, l: "30 jours" }, { j: 90, l: "3 mois" }, { j: 183, l: "6 mois" }, { j: 365, l: "1 an" }];
+
+  function vueBord() {
+    var F = etat.fenetre;
+    var avecEch = ELEMENTS.filter(function (e) { return e.expiration; })
+      .map(function (e) { var x = ech(e); return { e: e, j: x.j, n: x.n }; })
+      .sort(function (a, b) { return a.j - b.j; });
+
+    var expires  = avecEch.filter(function (x) { return x.j < 0; });
+    var dedans   = avecEch.filter(function (x) { return x.j >= 0 && x.j <= F; });
+    var aTraiter = expires.concat(dedans);
+    var plusTard = avecEch.filter(function (x) { return x.j > F; }).slice(0, 3);
+    var proches30 = avecEch.filter(function (x) { return x.j >= 0 && x.j <= 30; });
+
+    var libFen = FENETRES.filter(function (f) { return f.j === F; })[0].l;
+    var i = 0;
+    var h = '<div class="zone">';
+
+    /* — en-tête avec sélecteur de fenêtre — */
+    h += '<div class="tete-vue ent" style="--i:0"><div>' +
+      "<h1>Tableau de bord</h1>" +
+      '<span class="date" style="display:block;margin-top:.3rem">Jeudi 13 août 2026</span></div>' +
+      '<div class="segments" role="group" aria-label="Fenêtre d\'analyse">' +
+      FENETRES.map(function (f) {
+        return '<button type="button" data-fenetre="' + f.j + '" aria-pressed="' + (f.j === F) + '">' + f.l + "</button>";
+      }).join("") + "</div></div>";
+
+    /* — anneau d'état + indicateurs — */
+    h += '<div class="entete-bord">' + anneauHTML(++i, expires.length, proches30.length) + '<div class="kpis">' +
+      kpi(++i, expires.length, "Déjà expiré" + (expires.length > 1 ? "s" : ""),
+          expires.length ? "à régulariser" : "rien en retard", expires.length ? "k-critique" : "k-ok") +
+      kpi(++i, dedans.length, "Sur " + libFen, dedans.length ? "à préparer" : "rien à venir",
+          dedans.length ? "k-attention" : "k-ok") +
+      kpi(++i, CLIENTS.filter(function (c) { return c.statut === "actif"; }).length, "Clients actifs",
+          ELEMENTS.length + " éléments suivis", "k-ok") +
+      "</div></div>";
+
+    /* — frise — */
+    h += friseHTML(++i, avecEch, F, libFen);
+
+    /* — grille : à traiter | colonne latérale — */
+    h += '<div class="bord-grille"><div>';
+
+    if (!aTraiter.length) {
+      h += '<div class="calme ent" style="--i:' + (++i) + '">Aucune échéance sur ' + libFen + ".</div>";
+    } else {
+      var montres = aTraiter.slice(0, 6);
+      h += '<div class="rubrique ent" style="--i:' + (++i) + '"><span>À traiter</span><span>' +
+           aTraiter.length + " élément" + (aTraiter.length > 1 ? "s" : "") + "</span></div>";
+      h += '<div class="ech-liste">';
+      montres.forEach(function (x) { h += ligneEch(x, false, ++i); });
+      h += "</div>";
+      if (aTraiter.length > montres.length) {
+        h += '<div class="rubrique ent" style="--i:' + (++i) + ';margin-top:-1.4rem"><span style="letter-spacing:.02em;text-transform:none;font-weight:500">' +
+             "et " + (aTraiter.length - montres.length) + " autre" + (aTraiter.length - montres.length > 1 ? "s" : "") +
+             " sur cette période</span></div>";
+      }
+    }
+
+    if (plusTard.length) {
+      h += '<div class="rubrique ent" style="--i:' + (++i) + '"><span>Au-delà</span></div><div class="ech-liste discrete">';
+      plusTard.forEach(function (x) { h += ligneEch(x, true, ++i); });
+      h += "</div>";
+    }
+
+    h += '</div><div class="colonne-cote">' + repartitionHTML(++i) + surveillerHTML(++i) + "</div></div>";
+
+    /* — activité — */
+    if (etat.role === "admin") {
+      h += '<div class="rubrique ent" style="--i:' + (++i) + '"><span>Activité</span></div><div class="fil">';
+      JOURNAL.slice(0, 4).forEach(function (l) {
+        h += '<div class="fil-ligne ent-x" style="--i:' + (++i) + '"><span class="t">' + l.quand + "</span>" +
+             '<span class="q"><b>' + l.qui + "</b> · " +
+             (l.grave ? '<span style="color:var(--attention)">' + l.quoi + "</span>" : l.quoi) +
+             (l.cible !== "—" ? " — " + ecarte(l.cible) : "") + "</span></div>";
+      });
+      h += "</div>";
+    }
+    return h + "</div>";
+  }
+
+  /* anneau d'état du portefeuille */
+  function anneauHTML(i, nExpires, nProches) {
+    var total = ELEMENTS.length;
+    var sains = total - nExpires - nProches;
+    var pc = Math.round((sains / total) * 100);
+    var C = 2 * Math.PI * 52;
+
+    return '<div class="carte-anneau ent" style="--i:' + i + '">' +
+      '<div class="anneau-boite"><svg class="anneau" viewBox="0 0 120 120" aria-hidden="true">' +
+        '<circle class="piste" cx="60" cy="60" r="52"></circle>' +
+        '<circle class="arc arc-ok"  cx="60" cy="60" r="52" data-part="' + (sains / total) + '" data-rang="0" stroke-dasharray="0 ' + C + '"></circle>' +
+        '<circle class="arc arc-att" cx="60" cy="60" r="52" data-part="' + (nProches / total) + '" data-rang="1" data-cumul="' + (sains / total) + '" stroke-dasharray="0 ' + C + '"></circle>' +
+        '<circle class="arc arc-cri" cx="60" cy="60" r="52" data-part="' + (nExpires / total) + '" data-rang="2" data-cumul="' + ((sains + nProches) / total) + '" stroke-dasharray="0 ' + C + '"></circle>' +
+      "</svg>" +
+      '<div class="anneau-centre"><span class="pc" data-compte="' + pc + '" data-suffixe="%">0%</span>' +
+      '<span class="u">à jour</span></div></div>' +
+      '<div class="legende">' +
+        '<span class="leg leg-ok"><span class="b"></span><span class="n">' + sains + "</span> à jour</span>" +
+        '<span class="leg leg-att"><span class="b"></span><span class="n">' + nProches + "</span> sous 30 j</span>" +
+        '<span class="leg leg-cri"><span class="b"></span><span class="n">' + nExpires + "</span> expiré" + (nExpires > 1 ? "s" : "") + "</span>" +
+      "</div></div>";
+  }
+
+  function animerAnneau(conteneur) {
+    var C = 2 * Math.PI * 52;
+    var gap = 3;
+    conteneur.querySelectorAll(".anneau .arc").forEach(function (arc) {
+      var part = parseFloat(arc.dataset.part);
+      var cumul = parseFloat(arc.dataset.cumul || "0");
+      var rang = parseInt(arc.dataset.rang, 10);
+      arc.style.strokeDashoffset = -(cumul * C) + "px";
+      if (!part) { arc.style.strokeDasharray = "0 " + C; return; }
+      var L = Math.max(part * C - gap, 1.5);
+      arc.style.transitionDelay = (180 + rang * 160) + "ms";
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { arc.style.strokeDasharray = L + " " + (C - L); });
+      });
+    });
+  }
+
+  /* répartition par type */
+  function repartitionHTML(i) {
+    var compte = {};
+    ELEMENTS.forEach(function (e) { compte[e.type] = (compte[e.type] || 0) + 1; });
+    var lignes = Object.keys(compte).map(function (code) {
+      return { code: code, n: compte[code], cat: TYPES[code].categorie, lbl: TYPES[code].libelle };
+    }).sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
+    var max = lignes[0].n;
+
+    var h = '<div class="panneau ent" style="--i:' + i + '">' +
+      '<div class="panneau-titre"><span>Répartition</span><span>' + ELEMENTS.length + " éléments</span></div>" +
+      '<div class="repart">';
+    lignes.forEach(function (l) {
+      h += '<div class="rep-ligne ' + (l.cat === "acces" ? "acces" : "") + '">' +
+        '<span class="rep-nom">' + ecarte(l.lbl) + '</span><span class="rep-n">' + l.n + "</span>" +
+        '<span class="rep-piste"><i data-large="' + (l.n / max) + '"></i></span></div>';
+    });
+    return h + "</div></div>";
+  }
+
+  function animerBarres(conteneur) {
+    conteneur.querySelectorAll("[data-large]").forEach(function (b, k) {
+      b.style.transitionDelay = (250 + k * 70) + "ms";
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { b.style.transform = "scaleX(" + b.dataset.large + ")"; });
+      });
+    });
+  }
+
+  /* clients à surveiller */
+  function surveillerHTML(i) {
+    var liste = CLIENTS.map(function (c) { return { c: c, p: pireDe(c.id) }; })
+      .filter(function (x) { return x.p !== null && x.p <= 90; })
+      .sort(function (a, b) { return a.p - b.p; })
+      .slice(0, 4);
+
+    var h = '<div class="panneau ent" style="--i:' + i + '">' +
+      '<div class="panneau-titre"><span>À surveiller</span></div>';
+    if (!liste.length) return h + '<div style="color:var(--sourdine);font-size:.82rem">Aucun client en alerte.</div></div>';
+
+    h += '<div class="surv">';
+    liste.forEach(function (x) {
+      var n = niveau(x.p);
+      h += '<button type="button" class="surv-item" data-client="' + x.c.id + '">' +
+        '<span class="jeton ' + (n === "ok" ? "" : "j-" + n) + '">' + initiales(x.c.nom) + "</span>" +
+        '<span class="surv-nom">' + ecarte(x.c.nom) + "</span>" +
+        '<span class="surv-del" style="color:' + (n === "critique" ? "var(--critique)" : n === "attention" ? "var(--attention)" : "var(--sourdine)") + '">' +
+        (x.p < 0 ? "−" + Math.abs(x.p) + " j" : x.p + " j") + "</span></button>";
+    });
+    return h + "</div></div>";
+  }
+
+  function kpi(i, valeur, titre, pied, cls) {
+    return '<div class="kpi ' + cls + ' ent" style="--i:' + i + '"><span class="onde"></span>' +
+      '<span class="cap"><span class="pt"></span>' + titre + "</span>" +
+      '<span class="val" data-compte="' + valeur + '">0</span>' +
+      '<span class="pied">' + pied + "</span></div>";
+  }
+
+  function friseHTML(i, avecEch, FENETRE, libFen) {
+    var dans = avecEch.filter(function (x) { return x.j >= 0 && x.j <= FENETRE; });
+    var pas = FENETRE > 200 ? 2 : 1; // un repère sur deux quand la fenêtre est longue
+
+    var h = '<div class="frise-carte ent' + (etat.recalcul ? " anime" : "") + '" style="--i:' + i + '">' +
+      '<div class="frise-tete"><span class="lbl">Sur ' + libFen + '</span><span class="cnt">' +
+      dans.length + " échéance" + (dans.length > 1 ? "s" : "") + "</span></div>" +
+      '<div class="frise"><div class="rail-temps"></div>';
+
+    var d = new Date(AUJOURDHUI.getFullYear(), AUJOURDHUI.getMonth() + 1, 1), k = 0;
+    while (true) {
+      var delta = Math.round((d - AUJOURDHUI) / 86400000);
+      if (delta > FENETRE) break;
+      var p = (delta / FENETRE) * 100;
+      h += '<span class="cran" style="left:' + p + '%"></span>';
+      if (k % pas === 0) {
+        h += '<span class="borne" style="left:' + p + '%">' + MOIS[d.getMonth()] +
+             (d.getMonth() === 0 ? " " + String(d.getFullYear()).slice(2) : "") + "</span>";
+      }
+      d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      k++;
+    }
+
+    h += '<span class="auj" style="left:0"></span><span class="auj-lbl" style="left:0">Auj.</span>';
+
+    dans.forEach(function (x, k) {
+      var c = client(x.e.client);
+      var p = (x.j / FENETRE) * 100;
+      if (x.n === "attention") h += '<span class="pulse" style="left:' + p + '%"></span>';
+      h += '<button type="button" class="pastille p-' + x.n + '" style="left:' + p + '%;--i:' + k + '" ' +
+           'data-client="' + c.id + '" data-eid="' + x.e.id + '" ' +
+           'aria-label="' + ecarte(x.e.libelle) + ", " + texteDelai(x.j) + '">' +
+           '<span class="bulle"><b>' + ecarte(x.e.libelle) + "</b>" + ecarte(c.nom) + " · " + dateFr(x.e.expiration) + "</span></button>";
+    });
+    return h + "</div></div>";
+  }
+
+  function ligneEch(x, discret, i) {
+    var c = client(x.e.client);
+    var unite = x.j < 0 ? "j. de retard" : (Math.abs(x.j) === 1 ? "jour" : "jours");
+    var sous = x.j < 0 ? "Expiré le " + dateFr(x.e.expiration) + " · " + c.nom
+                       : TYPES[x.e.type].libelle + " · " + c.nom + (discret ? "" : " · " + c.ville);
+    return '<button type="button" class="ech-item b-' + x.n + ' ent" style="--i:' + i + '" ' +
+      'data-element="' + x.e.id + '" data-eid="' + x.e.id + '">' +
+      '<span class="ech-jours j-' + x.n + '"><span class="val">' + Math.abs(x.j) + "</span>" +
+      '<span class="unite">' + unite + "</span></span>" +
+      '<span class="ech-corps"><span class="ech-titre">' + ecarte(x.e.libelle) + "</span>" +
+      '<span class="ech-sous">' + ecarte(sous) + "</span></span>" +
+      '<span class="fleche" aria-hidden="true">→</span></button>';
+  }
+
+  function animerCompteurs(conteneur, instantane) {
+    var reduit = instantane || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    conteneur.querySelectorAll("[data-compte]").forEach(function (el, k) {
+      var cible = parseInt(el.dataset.compte, 10);
+      var suf = el.dataset.suffixe || "";
+      if (reduit || !cible) { el.textContent = cible + suf; return; }
+      var debut = null, duree = 900, retard = 180 + k * 90;
+      function pas(t) {
+        if (debut === null) debut = t;
+        var e = t - debut - retard;
+        if (e < 0) { requestAnimationFrame(pas); return; }
+        var p = Math.min(e / duree, 1);
+        el.textContent = Math.round(cible * (1 - Math.pow(1 - p, 3))) + suf;
+        if (p < 1) requestAnimationFrame(pas);
+      }
+      requestAnimationFrame(pas);
+    });
+  }
+
+  /* ─────── vue : clients ─────── */
+
+  function vueClients() {
+    var q = etat.recherche.toLowerCase().trim();
+    var liste = CLIENTS.filter(function (c) {
+      if (etat.filtre !== "tous" && c.ville !== etat.filtre) return false;
+      if (!q) return true;
+      if (c.nom.toLowerCase().indexOf(q) >= 0 || c.ville.toLowerCase().indexOf(q) >= 0) return true;
+      return elementsDe(c.id).some(function (e) { return correspond(e, q); });
+    });
+
+    var villes = [];
+    CLIENTS.forEach(function (c) { if (villes.indexOf(c.ville) < 0) villes.push(c.ville); });
+    villes.sort();
+
+    var i = 0;
+    var h = '<div class="zone"><div class="tete-vue ent" style="--i:0"><h1>Clients</h1>' +
+      (etat.role === "admin" ? '<button class="btn btn-primaire">Nouveau client</button>' : "") + "</div>";
+
+    h += '<div class="outils ent" style="--i:1"><div class="champ-rech">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>' +
+      '<input type="search" id="q" placeholder="Nom, ville, numéro de document…" value="' + ecarte(etat.recherche) + '" aria-label="Rechercher">' +
+      '</div><select class="filtre" id="f"><option value="tous">Toutes les villes</option>' +
+      villes.map(function (v) { return '<option value="' + v + '"' + (etat.filtre === v ? " selected" : "") + ">" + v + "</option>"; }).join("") +
+      "</select></div>";
+
+    if (!liste.length) {
+      h += '<div class="carte ent" style="--i:2"><div class="vide">Aucun client ne correspond à « ' + ecarte(etat.recherche) + " ».</div></div>";
+      return h + "</div>";
+    }
+
+    i = 1;
+    h += '<div class="cli-liste">';
+    liste.forEach(function (c) {
+      var els = elementsDe(c.id);
+      var p = pireDe(c.id);
+      var n = niveau(p);
+      var docs = els.filter(function (e) { return TYPES[e.type].categorie === "document"; }).length;
+      var acc = els.length - docs;
+      h += '<button type="button" class="cli-item ent" style="--i:' + (++i) + '" data-client="' + c.id + '">' +
+        '<span class="jeton ' + (n === "critique" || n === "attention" ? "j-" + n : "") + '">' + initiales(c.nom) + "</span>" +
+        '<span class="cli-corps"><span class="cli-nom">' + ecarte(c.nom) + "</span>" +
+        '<span class="cli-sous">' + c.ville + " · " + c.type + (c.statut === "inactif" ? " · inactif" : "") + "</span></span>" +
+        '<span class="cli-stats">' +
+          '<span class="cli-stat"><span class="n">' + docs + '</span><span class="l">docs</span></span>' +
+          '<span class="cli-stat"><span class="n">' + acc + '</span><span class="l">accès</span></span>' +
+        "</span>" +
+        '<span class="cli-ech ' + (n === "critique" ? "j-critique" : n === "attention" ? "j-attention" : "") + '" ' +
+          'style="color:' + (n === "critique" ? "var(--critique)" : n === "attention" ? "var(--attention)" : "var(--sourdine)") + '">' +
+          (p === null ? "—" : texteDelai(p)) + "</span></button>";
+    });
+    return h + "</div></div>";
+  }
+
+  function correspond(e, q) {
+    if (e.libelle.toLowerCase().indexOf(q) >= 0) return true;
+    return Object.keys(e.donnees).some(function (k) {
+      var champ = TYPES[e.type].champs.filter(function (f) { return f.cle === k; })[0];
+      if (champ && champ.type === "secret") return false;
+      return String(e.donnees[k]).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  /* ─────── vue : fiche client ─────── */
+
+  function vueFiche() {
+    var c = client(etat.client);
+    var els = elementsDe(c.id);
+    var docs = els.filter(function (e) { return TYPES[e.type].categorie === "document"; });
+    var acc = els.filter(function (e) { return TYPES[e.type].categorie === "acces"; });
+    var p = pireDe(c.id);
+    var n = niveau(p);
+
+    var h = '<div class="zone"><button class="btn-lien retour ent" style="--i:0" data-vue="clients">' +
+      '<span class="f">←</span> Tous les clients</button>';
+
+    h += '<div class="fiche-tete ent" style="--i:1"><div class="fiche-id">' +
+      '<span class="jeton ' + (n === "critique" || n === "attention" ? "j-" + n : "") + '">' + initiales(c.nom) + "</span>" +
+      "<div><h1 class=\"nom\">" + ecarte(c.nom) + "</h1>" +
+      '<span class="puce ' + (c.statut === "actif" ? "pu-ok" : "pu-neutre") + '">' + c.statut + "</span> " +
+      '<span class="puce pu-neutre">' + c.type + "</span>" +
+      (p !== null && n !== "ok" ? ' <span class="puce pu-' + n + '">' + texteDelai(p) + "</span>" : "") +
+      '<div class="attrs"><span><b>Ville</b> ' + c.ville + "</span>" +
+      "<span><b>Téléphone</b> " + c.tel + "</span>" +
+      "<span><b>Email</b> " + ecarte(c.email) + "</span>" +
+      "<span><b>Client depuis</b> " + dateFr(c.depuis) + "</span></div></div></div>";
+
+    if (etat.role === "admin") {
+      h += '<div style="display:flex;gap:.5rem;align-items:flex-start"><button class="btn">Modifier</button>' +
+           '<button class="btn btn-primaire">Ajouter un élément</button></div>';
+    }
+    h += "</div>";
+
+    h += '<div class="onglets ent" style="--i:2" role="tablist">' +
+      ongletHTML("document", "Documents", docs.length) +
+      ongletHTML("acces", "Accès", acc.length) +
+      '<span class="glisseur" id="glisseur"></span></div>';
+
+    var groupe = etat.onglet === "document" ? docs : acc;
+    if (!groupe.length) {
+      h += '<div class="carte"><div class="vide">Aucun élément dans cette catégorie.</div></div>';
+      return h + "</div>";
+    }
+
+    var i = 2;
+    h += '<div class="el-liste">';
+    groupe.forEach(function (e) {
+      var t = TYPES[e.type];
+      var principal = t.champs.filter(function (f) { return f.type !== "secret"; })[0];
+      var ref = principal ? (e.donnees[principal.cle] || "—") : "—";
+      var aSecret = t.champs.some(function (f) { return f.type === "secret"; });
+      var x = ech(e);
+      h += '<button type="button" class="el-item ent" style="--i:' + (++i) + '" data-element="' + e.id + '">' +
+        '<span class="el-corps"><span class="el-titre">' + ecarte(e.libelle) +
+        '<span class="puce pu-neutre">' + ecarte(t.libelle) + "</span>" +
+        (aSecret ? '<span class="puce pu-accent">secret</span>' : "") + "</span>" +
+        '<span class="el-ref">' + ecarte(ref) + "</span></span>" +
+        '<span style="font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;color:' +
+          (x.n === "critique" ? "var(--critique)" : x.n === "attention" ? "var(--attention)" : "var(--sourdine)") + '">' +
+          texteDelai(x.j) + "</span>" +
+        '<span class="fleche" aria-hidden="true">→</span></button>';
+    });
+    return h + "</div></div>";
+  }
+
+  function ongletHTML(cle, titre, n) {
+    return '<button type="button" class="onglet" role="tab" data-onglet="' + cle + '" ' +
+      'aria-selected="' + (etat.onglet === cle) + '">' + titre + '<span class="n">' + n + "</span></button>";
+  }
+
+  function placerGlisseur() {
+    var g = document.getElementById("glisseur");
+    if (!g) return;
+    var actif = g.parentNode.querySelector('.onglet[aria-selected="true"]');
+    if (!actif) return;
+    g.style.left = actif.offsetLeft + "px";
+    g.style.width = actif.offsetWidth + "px";
+  }
+
+  /* ─────── vue : élément ─────── */
+
+  function vueElement() {
+    var e = element(etat.element);
+    var t = TYPES[e.type];
+    var c = client(e.client);
+    var lecture = etat.role !== "admin";
+    var x = ech(e);
+
+    var h = '<div class="zone"><button class="btn-lien retour ent" style="--i:0" data-client="' + c.id + '">' +
+      '<span class="f">←</span> ' + ecarte(c.nom) + "</button>";
+
+    h += '<div class="tete-vue ent" style="--i:1"><h1>' + ecarte(e.libelle) + "</h1>" +
+      '<span class="puce pu-' + (x.n === "aucun" ? "neutre" : x.n) + '">' + texteDelai(x.j) + "</span></div>";
+
+    h += '<div class="carte ent" style="--i:2">';
+    h += '<div class="bandeau-type"><strong>Formulaire généré depuis le type « ' + ecarte(t.libelle) + ' »</strong>' +
+      "<span>· " + t.champs.length + " champs définis · catégorie " + t.categorie + "</span></div>";
+
+    h += '<div class="form">';
+    h += champHTML("Libellé", "texte", e.libelle, lecture, true);
+    h += champHTML("Date d'émission", "date", e.emission, lecture, false);
+    if (t.echeance) h += champHTML("Date d'expiration", "date", e.expiration, lecture, false);
+
+    t.champs.forEach(function (f) {
+      var v = e.donnees[f.cle] || "";
+      if (f.type !== "secret") { h += champHTML(f.libelle, f.type, v, lecture, f.requis, f.options); return; }
+
+      h += '<div class="champ"><label>' + ecarte(f.libelle) + '</label><div class="secret-boite">';
+      if (lecture) {
+        h += '<span class="refuse">Réservé à l\'administrateur</span>';
+      } else if (etat.reveles[e.id + ":" + f.cle]) {
+        h += '<span class="valeur ouvert">' + ecarte(v) + "</span>" +
+             '<button class="btn-lien" data-masquer="' + e.id + ":" + f.cle + '">Masquer</button>';
+      } else {
+        h += '<span class="points">' + Array(13).join("<i></i>") + "</span>" +
+             '<button class="btn-lien" data-reveler="' + e.id + ":" + f.cle + '">Révéler</button>';
+      }
+      h += "</div>";
+      if (!lecture) h += '<span class="aide">Chiffré en base. Chaque révélation est enregistrée au journal.</span>';
+      h += "</div>";
+    });
+    h += "</div>";
+
+    if (!lecture) h += '<div class="form-pied"><button class="btn">Archiver</button><button class="btn btn-primaire">Enregistrer</button></div>';
+    return h + "</div></div>";
+  }
+
+  function champHTML(libelle, type, valeur, lecture, requis, options) {
+    var h = '<div class="champ"><label>' + ecarte(libelle) + (requis ? ' <span class="req">*</span>' : "") + "</label>";
+    var dis = lecture ? " disabled" : "";
+    if (type === "liste") {
+      h += "<select" + dis + ">" + (options || []).map(function (o) {
+        return "<option" + (o === valeur ? " selected" : "") + ">" + ecarte(o) + "</option>";
+      }).join("") + "</select>";
+    } else if (type === "date") {
+      h += '<input type="date" value="' + (valeur || "") + '"' + dis + ">";
+    } else {
+      h += '<input type="text" value="' + ecarte(valeur || "") + '"' + dis + ">";
+    }
+    return h + "</div>";
+  }
+
+  /* ─────── vue : administration ─────── */
+
+  function vueAdmin() {
+    var i = 0;
+    var h = '<div class="zone"><div class="tete-vue ent" style="--i:0"><h1>Administration</h1></div>';
+
+    h += '<div class="rubrique ent" style="--i:1"><span>Types d\'éléments</span>' +
+         "<span>" + Object.keys(TYPES).length + " types</span></div>";
+    h += '<div class="types-grille">';
+    i = 1;
+    Object.keys(TYPES).forEach(function (code) {
+      var t = TYPES[code];
+      var n = ELEMENTS.filter(function (e) { return e.type === code; }).length;
+      h += '<div class="type-carte ent" style="--i:' + (++i) + '">' +
+        '<div class="type-tete"><div><div class="type-nom">' + ecarte(t.libelle) + "</div>" +
+        '<div class="type-code">' + code + "</div></div>" +
+        '<span class="puce ' + (t.categorie === "acces" ? "pu-accent" : "pu-neutre") + '">' + t.categorie + "</span></div>" +
+        '<div class="type-champs">' + t.champs.map(function (f) {
+          return '<span class="puce ' + (f.type === "secret" ? "pu-attention" : "pu-neutre") + '">' + ecarte(f.libelle) + "</span>";
+        }).join("") + "</div>" +
+        '<div class="type-pied"><span>' + (t.echeance ? "Avec échéance" : "Sans échéance") + " · " + n + " utilisation" + (n > 1 ? "s" : "") + "</span>" +
+        '<button class="btn-lien">Modifier</button></div></div>';
+    });
+    h += "</div>";
+    h += '<div style="margin:-1.4rem 0 2.2rem"><button class="btn btn-primaire">Nouveau type</button>' +
+      '<span style="margin-left:.8rem;color:var(--sourdine);font-size:.82rem">Ajouter un type ne demande aucune modification de la base.</span></div>';
+
+    h += '<div class="rubrique ent" style="--i:' + (++i) + '"><span>Utilisateurs</span></div>';
+    h += '<div class="carte ent" style="--i:' + (++i) + '"><div class="defile"><table class="tab-simple">' +
+      "<thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Dernière connexion</th></tr></thead><tbody>" +
+      '<tr><td><strong>Vous</strong></td><td>admin@drwintech.com</td><td><span class="puce pu-accent">Administrateur</span></td><td>Aujourd\'hui, 08:40</td></tr>' +
+      '<tr><td><strong>Assistant</strong></td><td>assistant@drwintech.com</td><td><span class="puce pu-neutre">Lecteur</span></td><td>Hier, 17:15</td></tr>' +
+      "</tbody></table></div></div>";
+
+    h += '<div class="rubrique ent" style="--i:' + (++i) + ';margin-top:2.2rem"><span>Journal</span></div>';
+    h += '<div class="fil" style="margin-bottom:1.2rem">';
+    JOURNAL.forEach(function (l) {
+      h += '<div class="fil-ligne ent-x" style="--i:' + (++i) + '"><span class="t">' + l.quand + "</span>" +
+        '<span class="q"><b>' + l.qui + "</b> · " +
+        (l.grave ? '<span style="color:var(--attention)">' + l.quoi + "</span>" : l.quoi) +
+        (l.cible !== "—" ? " — " + ecarte(l.cible) : "") + "</span></div>";
+    });
+    h += "</div>";
+    h += '<p style="color:var(--sourdine);font-size:.8rem;max-width:52ch">Le journal est en ajout seul et ne contient jamais la valeur d\'un champ secret.</p>';
+    return h + "</div>";
+  }
+
+  /* ─────── palette de recherche ─────── */
+
+  function calculerRes(q) {
+    q = q.toLowerCase().trim();
+    var res = [];
+    if (!q) {
+      CLIENTS.slice(0, 5).forEach(function (c) { res.push({ g: "Clients", t1: c.nom, t2: c.ville + " · " + elementsDe(c.id).length + " éléments", ico: initiales(c.nom), client: c.id }); });
+      return res;
+    }
+    CLIENTS.filter(function (c) { return c.nom.toLowerCase().indexOf(q) >= 0 || c.ville.toLowerCase().indexOf(q) >= 0; })
+      .slice(0, 5).forEach(function (c) {
+        res.push({ g: "Clients", t1: c.nom, t2: c.ville + " · " + elementsDe(c.id).length + " éléments", ico: initiales(c.nom), client: c.id });
+      });
+    ELEMENTS.filter(function (e) { return correspond(e, q); }).slice(0, 6).forEach(function (e) {
+      var c = client(e.client);
+      res.push({ g: "Éléments", t1: e.libelle, t2: TYPES[e.type].libelle + " · " + c.nom, ico: initiales(TYPES[e.type].libelle), element: e.id });
+    });
+    return res;
+  }
+
+  function rendrePalette() {
+    var boite = document.getElementById("pres");
+    var res = etat.pal.res;
+    if (!res.length) { boite.innerHTML = '<div class="vide" style="padding:2rem 1rem">Aucun résultat.</div>'; return; }
+    var h = "", groupe = null;
+    res.forEach(function (r, k) {
+      if (r.g !== groupe) { groupe = r.g; h += '<div class="p-groupe">' + groupe + "</div>"; }
+      h += '<button type="button" class="p-res" data-idx="' + k + '" data-actif="' + (k === etat.pal.idx) + '">' +
+        '<span class="ico">' + ecarte(r.ico) + "</span>" +
+        '<span class="txt"><span class="t1">' + ecarte(r.t1) + '</span><span class="t2">' + ecarte(r.t2) + "</span></span>" +
+        '<span class="ent">⏎</span></button>';
+    });
+    boite.innerHTML = h;
+    var actif = boite.querySelector('[data-actif="true"]');
+    if (actif) actif.scrollIntoView({ block: "nearest" });
+  }
+
+  function ouvrirPalette() {
+    etat.pal.ouvert = true; etat.pal.q = ""; etat.pal.idx = 0;
+    etat.pal.res = calculerRes("");
+    document.getElementById("palette").hidden = false;
+    var champ = document.getElementById("pq");
+    champ.value = "";
+    rendrePalette();
+    setTimeout(function () { champ.focus(); }, 20);
+  }
+  function fermerPalette() {
+    etat.pal.ouvert = false;
+    document.getElementById("palette").hidden = true;
+  }
+  function validerPalette() {
+    var r = etat.pal.res[etat.pal.idx];
+    if (!r) return;
+    fermerPalette();
+    if (r.element) { etat.element = r.element; etat.vue = "element"; }
+    else { etat.client = r.client; etat.vue = "fiche"; etat.onglet = "document"; }
+    rendre();
+  }
+
+  /* ─────── boucle de rendu ─────── */
+
+  var vuePrecedente = null;
+
+  function rendre() {
+    rendreNav();
+    var vue = document.getElementById("vue");
+    var neuve = etat.vue !== vuePrecedente;
+    vuePrecedente = etat.vue;
+
+    if (etat.vue === "bord")         vue.innerHTML = vueBord();
+    else if (etat.vue === "clients") vue.innerHTML = vueClients();
+    else if (etat.vue === "fiche")   vue.innerHTML = vueFiche();
+    else if (etat.vue === "element") vue.innerHTML = vueElement();
+    else if (etat.vue === "admin")   vue.innerHTML = vueAdmin();
+
+    vue.classList.toggle("anime", neuve);
+    if (etat.vue === "bord") {
+      animerCompteurs(vue, !neuve && !etat.recalcul);
+      animerAnneau(vue);
+      animerBarres(vue);
+    }
+    if (etat.vue === "fiche") requestAnimationFrame(placerGlisseur);
+    etat.recalcul = false;
+
+    var q = document.getElementById("q");
+    if (q) q.addEventListener("input", function () {
+      etat.recherche = this.value;
+      rendre();
+      var n = document.getElementById("q");
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    });
+    var f = document.getElementById("f");
+    if (f) f.addEventListener("change", function () { etat.filtre = this.value; rendre(); });
+  }
+
+  /* ─────── interactions ─────── */
+
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-fermer]")) { fermerPalette(); return; }
+
+    var p = ev.target.closest(".p-res");
+    if (p) { etat.pal.idx = parseInt(p.dataset.idx, 10); validerPalette(); return; }
+
+    if (ev.target.closest("#ouvrir-palette")) { ouvrirPalette(); return; }
+
+    var t = ev.target.closest("[data-vue],[data-client],[data-element],[data-reveler],[data-masquer],[data-role],[data-onglet],[data-fenetre]");
+    if (!t) return;
+
+    if (t.dataset.fenetre) { etat.fenetre = parseInt(t.dataset.fenetre, 10); etat.recalcul = true; rendre(); return; }
+    if (t.dataset.role) { etat.role = t.dataset.role; if (etat.vue === "admin") etat.vue = "bord"; rendre(); return; }
+    if (t.dataset.onglet) { etat.onglet = t.dataset.onglet; rendre(); return; }
+    if (t.dataset.vue) { etat.vue = t.dataset.vue; etat.recherche = ""; etat.filtre = "tous"; rendre(); return; }
+    if (t.dataset.element) { etat.element = parseInt(t.dataset.element, 10); etat.vue = "element"; rendre(); return; }
+    if (t.dataset.client) { etat.client = parseInt(t.dataset.client, 10); etat.onglet = "document"; etat.vue = "fiche"; rendre(); return; }
+    if (t.dataset.reveler) {
+      etat.reveles[t.dataset.reveler] = true;
+      JOURNAL.unshift({ quand: "13/08 09:04", qui: "Vous", quoi: "Consultation du mot de passe",
+                        cible: element(parseInt(t.dataset.reveler.split(":")[0], 10)).libelle, grave: true });
+      rendre(); return;
+    }
+    if (t.dataset.masquer) { delete etat.reveles[t.dataset.masquer]; rendre(); return; }
+  });
+
+  /* liaison frise ↔ liste */
+  document.addEventListener("mouseover", function (ev) {
+    var s = ev.target.closest("[data-eid]");
+    if (!s) return;
+    document.querySelectorAll('[data-eid="' + s.dataset.eid + '"]').forEach(function (el) {
+      el.classList.add(el.classList.contains("pastille") ? "vive" : "surligne");
+    });
+  });
+  document.addEventListener("mouseout", function (ev) {
+    var s = ev.target.closest("[data-eid]");
+    if (!s) return;
+    document.querySelectorAll('[data-eid="' + s.dataset.eid + '"]').forEach(function (el) {
+      el.classList.remove("vive", "surligne");
+    });
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); etat.pal.ouvert ? fermerPalette() : ouvrirPalette(); return; }
+    if (!etat.pal.ouvert) return;
+    if (ev.key === "Escape") { ev.preventDefault(); fermerPalette(); }
+    else if (ev.key === "ArrowDown") { ev.preventDefault(); etat.pal.idx = Math.min(etat.pal.idx + 1, etat.pal.res.length - 1); rendrePalette(); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); etat.pal.idx = Math.max(etat.pal.idx - 1, 0); rendrePalette(); }
+    else if (ev.key === "Enter") { ev.preventDefault(); validerPalette(); }
+  });
+
+  document.getElementById("pq").addEventListener("input", function () {
+    etat.pal.q = this.value; etat.pal.idx = 0;
+    etat.pal.res = calculerRes(this.value);
+    rendrePalette();
+  });
+
+  window.addEventListener("resize", function () { if (etat.vue === "fiche") placerGlisseur(); });
+
+  rendre();
+})();
+</script>
+
+</body>
+</html>

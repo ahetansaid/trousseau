@@ -1,0 +1,7 @@
+# Documents de projet : inutiles au déploiement, et près d'un Mo de transfert.
+docs/
+
+# Scripts d'exploitation : lancés depuis le poste, jamais depuis le serveur.
+scripts/
+drizzle.config.ts
+drizzle/

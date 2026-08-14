@@ -1,14 +1,24 @@
 {
-  "name": "trousseau-tmp",
+  "name": "trousseau",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:pousser": "drizzle-kit push",
+    "db:generer": "drizzle-kit generate",
+    "db:studio": "drizzle-kit studio",
+    "semer": "tsx scripts/semer.ts",
+    "utilisateur": "tsx scripts/ajouter-utilisateur.ts",
+    "verifier": "tsx scripts/verifier-socle.ts",
+    "verifier:e2": "tsx scripts/verifier-e2.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.2",
     "next": "16.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
@@ -17,8 +27,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
+    "tsx": "^4.23.12",
     "typescript": "^5"
   }
 }

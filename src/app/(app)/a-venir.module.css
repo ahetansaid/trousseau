@@ -1,0 +1,39 @@
+.zone { max-width: 46rem; animation: monter .55s var(--ressort) both; }
+
+.titre {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -.028em;
+  margin: 0 0 1.5rem;
+}
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 11px;
+  box-shadow: var(--om-1);
+  padding: 1.6rem 1.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  align-items: flex-start;
+}
+
+.etape {
+  font-size: .66rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-radius: 20px;
+  padding: .2rem .6rem;
+}
+
+.texte {
+  margin: 0;
+  color: var(--sourdine);
+  font-size: .9rem;
+  max-width: 62ch;
+  line-height: 1.65;
+}
