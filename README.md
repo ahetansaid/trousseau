@@ -73,6 +73,12 @@ journal, et sa révélation est enregistrée.
 **Le journal ne contient jamais de valeur secrète.** Il enregistre qu'un mot de passe a
 été consulté, par qui et quand — jamais lequel.
 
+## Crédits
+
+La photographie de l'écran de connexion (`public/classeurs.jpg`) provient de
+[Pexels](https://www.pexels.com/photo/34293528/), sous licence Pexels : usage libre,
+attribution non obligatoire.
+
 ## Avancement
 
 | Étape | Contenu | État |

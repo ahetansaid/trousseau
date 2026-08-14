@@ -16,40 +16,63 @@
 .decor {
   position: relative;
   overflow: hidden;
-  background: var(--encre);
-  color: var(--fond);
+  isolation: isolate;
+  background: #0C1A28;
+  color: #F2F4F6;
   padding: 3.5rem 3rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 2rem;
 }
 
-/* halo diffus, très lent, qui évite le fond parfaitement plat */
+/* la photo : classeurs étiquetés à la main, ce que le répertoire remplace */
+.photo {
+  object-fit: cover;
+  z-index: -2;
+  animation: respirer 26s ease-in-out infinite alternate;
+}
+
+@keyframes respirer {
+  from { transform: scale(1); }
+  to   { transform: scale(1.09); }
+}
+
+/*
+  Voile de lecture. Dense en bas où se trouve le texte, transparent en haut
+  pour laisser voir les étiquettes. La teinte tire vers l'encre plutôt que
+  vers le noir, pour rester dans la palette.
+*/
 .decor::before {
   content: "";
   position: absolute;
-  width: 46rem;
-  height: 46rem;
-  top: -14rem;
-  right: -18rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(92, 168, 214, .22) 0%, transparent 62%);
-  animation: derive 22s ease-in-out infinite alternate;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to top,
+      rgba(9, 22, 34, .96) 0%,
+      rgba(9, 22, 34, .82) 34%,
+      rgba(11, 28, 44, .55) 64%,
+      rgba(13, 34, 52, .42) 100%
+    ),
+    linear-gradient(115deg, rgba(27, 94, 140, .3) 0%, transparent 58%);
   pointer-events: none;
 }
 
-@keyframes derive {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(-3.5rem, 3rem, 0) scale(1.14); }
-}
-
-.marque {
+.contenuDecor {
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: 1.6rem;
+  max-width: 36ch;
+}
+
+.marque {
+  display: flex;
+  flex-direction: column;
   gap: .3rem;
-  animation: entrer .7s var(--ressort) both;
+  animation: entrer .8s var(--ressort) .1s both;
 }
 .nom {
   font-family: var(--serif);
@@ -61,82 +84,42 @@
   font-size: .68rem;
   letter-spacing: .2em;
   text-transform: uppercase;
-  opacity: .62;
+  opacity: .72;
 }
 
-/* ─────────── pile de fiches ─────────── */
-
-.pile {
-  position: relative;
-  height: 12.5rem;
-  margin: 0 auto;
-  width: min(20rem, 100%);
-  flex: none;
+/* filet qui se trace, pour lier le nom au propos */
+.filet {
+  height: 2px;
+  width: 3.5rem;
+  background: #5CA8D6;
+  border-radius: 2px;
+  transform-origin: left;
+  animation: tracer .9s var(--ressort) .45s both;
 }
-
-.fiche {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .07);
-  border: 1px solid rgba(255, 255, 255, .13);
-  backdrop-filter: blur(2px);
-  padding: .95rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: .55rem;
-  animation: poser .8s var(--ressort) both, flotter 7s ease-in-out infinite;
-}
-.fiche:nth-child(1) { top: 0;      transform: rotate(-3deg); animation-delay: .18s, 1s;   }
-.fiche:nth-child(2) { top: 3.4rem; transform: rotate(1.6deg); animation-delay: .32s, 1.5s; }
-.fiche:nth-child(3) { top: 6.8rem; transform: rotate(-1deg);  animation-delay: .46s, 2s;   }
-
-@keyframes poser {
-  from { opacity: 0; transform: translateY(26px) rotate(0deg) scale(.96); }
-}
-@keyframes flotter {
-  0%, 100% { margin-top: 0; }
-  50%      { margin-top: -7px; }
-}
-
-/* contenu abstrait des fiches : des barres, pas du faux texte */
-.barre {
-  height: 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .22);
-}
-.barre.courte { width: 42%; }
-.barre.moyenne { width: 68%; }
-.barre.pleine { width: 100%; }
-.barre.accent { background: rgba(92, 168, 214, .55); }
-
-.ligneFiche { display: flex; align-items: center; gap: .5rem; }
-.pastille {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .16);
-  flex: none;
-}
-.points { display: flex; gap: 3.5px; }
-.points i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .38);
+@keyframes tracer {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
 .argument {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: .55rem;
-  max-width: 34ch;
-  animation: entrer .7s var(--ressort) .12s both;
+  gap: .6rem;
+  animation: entrer .8s var(--ressort) .28s both;
 }
-.argumentTitre { font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; }
-.argumentTexte { font-size: .86rem; line-height: 1.65; opacity: .68; }
+.argumentTitre { font-size: 1.08rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.4; }
+.argumentTexte { font-size: .87rem; line-height: 1.7; opacity: .76; }
+
+.credit {
+  position: absolute;
+  right: 1rem;
+  bottom: .75rem;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  opacity: .3;
+  transition: opacity .25s;
+}
+.credit:hover { opacity: .62; }
 
 /* ─────────── panneau du formulaire ─────────── */
 
