@@ -1,100 +1,295 @@
+/* ═══════════════════════════════════════════════════════════
+   Écran de connexion.
+   Deux panneaux : à gauche l'identité et une pile de fiches
+   qui respire, à droite le formulaire. Une seule colonne en
+   dessous de 54rem.
+   ═══════════════════════════════════════════════════════════ */
+
 .page {
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 2rem 1.25rem;
+  grid-template-columns: 1.05fr 1fr;
 }
 
-.boite {
-  width: min(24rem, 100%);
+/* ─────────── panneau d'identité ─────────── */
+
+.decor {
+  position: relative;
+  overflow: hidden;
+  background: var(--encre);
+  color: var(--fond);
+  padding: 3.5rem 3rem;
   display: flex;
   flex-direction: column;
-  gap: 1.6rem;
-  animation: monter .55s var(--ressort) both;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* halo diffus, très lent, qui évite le fond parfaitement plat */
+.decor::before {
+  content: "";
+  position: absolute;
+  width: 46rem;
+  height: 46rem;
+  top: -14rem;
+  right: -18rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(92, 168, 214, .22) 0%, transparent 62%);
+  animation: derive 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes derive {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-3.5rem, 3rem, 0) scale(1.14); }
 }
 
 .marque {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: .15rem;
+  gap: .3rem;
+  animation: entrer .7s var(--ressort) both;
 }
 .nom {
   font-family: var(--serif);
-  font-size: 2rem;
-  letter-spacing: -.015em;
-  line-height: 1;
+  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+  letter-spacing: -.022em;
+  line-height: .98;
 }
 .sous {
   font-size: .68rem;
-  letter-spacing: .16em;
+  letter-spacing: .2em;
   text-transform: uppercase;
-  color: var(--sourdine);
+  opacity: .62;
 }
 
-.carte {
-  background: var(--surface);
-  border: 1px solid var(--trait);
+/* ─────────── pile de fiches ─────────── */
+
+.pile {
+  position: relative;
+  height: 12.5rem;
+  margin: 0 auto;
+  width: min(20rem, 100%);
+  flex: none;
+}
+
+.fiche {
+  position: absolute;
+  left: 0;
+  right: 0;
   border-radius: 12px;
-  box-shadow: var(--om-2);
-  padding: 1.6rem;
-}
-
-.form {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .13);
+  backdrop-filter: blur(2px);
+  padding: .95rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.05rem;
+  gap: .55rem;
+  animation: poser .8s var(--ressort) both, flotter 7s ease-in-out infinite;
+}
+.fiche:nth-child(1) { top: 0;      transform: rotate(-3deg); animation-delay: .18s, 1s;   }
+.fiche:nth-child(2) { top: 3.4rem; transform: rotate(1.6deg); animation-delay: .32s, 1.5s; }
+.fiche:nth-child(3) { top: 6.8rem; transform: rotate(-1deg);  animation-delay: .46s, 2s;   }
+
+@keyframes poser {
+  from { opacity: 0; transform: translateY(26px) rotate(0deg) scale(.96); }
+}
+@keyframes flotter {
+  0%, 100% { margin-top: 0; }
+  50%      { margin-top: -7px; }
 }
 
-.champ {
+/* contenu abstrait des fiches : des barres, pas du faux texte */
+.barre {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .22);
+}
+.barre.courte { width: 42%; }
+.barre.moyenne { width: 68%; }
+.barre.pleine { width: 100%; }
+.barre.accent { background: rgba(92, 168, 214, .55); }
+
+.ligneFiche { display: flex; align-items: center; gap: .5rem; }
+.pastille {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .16);
+  flex: none;
+}
+.points { display: flex; gap: 3.5px; }
+.points i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .38);
+}
+
+.argument {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: .35rem;
+  gap: .55rem;
+  max-width: 34ch;
+  animation: entrer .7s var(--ressort) .12s both;
 }
+.argumentTitre { font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; }
+.argumentTexte { font-size: .86rem; line-height: 1.65; opacity: .68; }
+
+/* ─────────── panneau du formulaire ─────────── */
+
+.cote {
+  display: grid;
+  place-items: center;
+  padding: 3rem 1.5rem;
+  background: var(--fond);
+}
+
+.boite {
+  width: min(23rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: entrer .65s var(--ressort) .1s both;
+}
+
+.marqueMobile { display: none; }
+
+.accroche { display: flex; flex-direction: column; gap: .3rem; }
+.accroche h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -.025em; margin: 0; }
+.accroche p { margin: 0; color: var(--sourdine); font-size: .87rem; }
+
+.form { display: flex; flex-direction: column; gap: 1.05rem; }
+
+.champ { display: flex; flex-direction: column; gap: .35rem; }
 .champ label {
   font-size: .71rem;
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--sourdine);
   font-weight: 600;
+  transition: color .22s;
 }
-.champ input {
-  padding: .6rem .8rem;
+.champ:focus-within label { color: var(--accent); }
+
+.enveloppe { position: relative; display: flex; align-items: center; }
+.enveloppe input {
+  width: 100%;
+  padding: .65rem .85rem;
   border: 1px solid var(--trait);
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--surface);
-  transition: border-color .22s, box-shadow .22s;
+  transition: border-color .22s, box-shadow .22s, transform .22s var(--ressort);
 }
-.champ input:focus {
+.enveloppe input:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-doux);
 }
+.enveloppe:focus-within { transform: translateY(-1px); }
+
+.oeil {
+  position: absolute;
+  right: .5rem;
+  border: 0;
+  background: none;
+  color: var(--sourdine);
+  cursor: pointer;
+  padding: .3rem .45rem;
+  border-radius: 6px;
+  font-size: .74rem;
+  font-weight: 500;
+  transition: color .2s, background .2s;
+}
+.oeil:hover { color: var(--encre); background: var(--surface-2); }
 
 .valider {
-  margin-top: .2rem;
-  padding: .62rem 1rem;
+  margin-top: .25rem;
+  position: relative;
+  overflow: hidden;
+  padding: .68rem 1rem;
   border: 1px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--accent);
   color: #FFF;
   font-weight: 600;
   cursor: pointer;
-  transition: filter .2s, transform .22s var(--ressort);
+  transition: filter .2s, transform .22s var(--ressort), box-shadow .25s;
 }
-.valider:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-.valider:disabled { opacity: .6; cursor: default; }
+.valider:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: var(--om-2);
+}
+.valider:active:not(:disabled) { transform: translateY(0); }
+.valider:disabled { opacity: .75; cursor: default; }
+
+/* balayage lumineux pendant la vérification */
+.valider.enCours::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, .28) 50%,
+    transparent 80%
+  );
+  animation: balayer 1.1s linear infinite;
+}
+@keyframes balayer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
 
 .erreur {
   margin: 0;
   padding: .6rem .8rem;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--critique-doux);
   color: var(--critique);
   font-size: .84rem;
+  animation: secouer .42s var(--ressort) both;
+}
+@keyframes secouer {
+  0%   { opacity: 0; transform: translateX(0); }
+  25%  { opacity: 1; transform: translateX(-6px); }
+  55%  { transform: translateX(5px); }
+  80%  { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
 }
 
 .pied {
-  font-size: .78rem;
+  font-size: .76rem;
   color: var(--sourdine);
   text-align: center;
+  line-height: 1.6;
+}
+
+@keyframes entrer {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ─────────── une seule colonne ─────────── */
+
+@media (max-width: 54rem) {
+  .page { grid-template-columns: 1fr; }
+  .decor { display: none; }
+  .cote { padding: 2.5rem 1.25rem; align-content: center; }
+  .marqueMobile {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    margin-bottom: .3rem;
+  }
+  .marqueMobile .nom { font-family: var(--serif); font-size: 2rem; letter-spacing: -.018em; }
+  .marqueMobile .sous {
+    font-size: .64rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--sourdine);
+  }
 }
