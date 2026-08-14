@@ -11,6 +11,7 @@ import styles from "./shell.module.css";
 const ENTREES = [
   { href: "/bord", titre: "Tableau de bord" },
   { href: "/clients", titre: "Clients" },
+  { href: "/inventaire", titre: "Inventaire" },
   { href: "/administration", titre: "Administration", adminSeul: true },
 ];
 

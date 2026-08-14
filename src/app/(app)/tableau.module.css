@@ -1,0 +1,207 @@
+/* ═══════════════════════════════════════════════
+   Grille de données. Dense et alignée comme une
+   feuille de calcul, mais avec la respiration et
+   la palette du reste de l'application.
+   ═══════════════════════════════════════════════ */
+
+.cadre {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 11px;
+  box-shadow: var(--om-1);
+  overflow: hidden;
+}
+
+.defile {
+  overflow-x: auto;
+  overflow-y: visible;
+  max-width: 100%;
+}
+
+.grille {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .84rem;
+  white-space: nowrap;
+}
+
+/* ── en-têtes ── */
+
+.grille thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--trait-fort);
+  padding: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: .66rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--sourdine);
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  padding: .72rem .9rem;
+  cursor: pointer;
+  transition: color .18s, background .18s;
+}
+.entete:hover { color: var(--encre); background: var(--trait); }
+.entete.actif { color: var(--accent); }
+
+.fleche {
+  font-size: .62rem;
+  opacity: 0;
+  transform: translateY(1px);
+  transition: opacity .2s, transform .25s var(--rebond);
+}
+.entete:hover .fleche { opacity: .45; }
+.entete.actif .fleche { opacity: 1; }
+.entete.actif.descendant .fleche { transform: rotate(180deg); }
+
+.enteteFixe { padding: .72rem .9rem; display: block; }
+
+/* ── cellules ── */
+
+.grille tbody td {
+  padding: .62rem .9rem;
+  border-bottom: 1px solid var(--trait);
+  vertical-align: middle;
+}
+.grille tbody tr:last-child td { border-bottom: 0; }
+
+.grille tbody tr {
+  transition: background .16s;
+  animation: monter .42s var(--ressort) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+.grille tbody tr:hover td { background: var(--surface-2); }
+
+/* la première colonne reste visible pendant le défilement latéral */
+.colle {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-right: 1px solid var(--trait);
+}
+.grille tbody tr:hover .colle { background: var(--surface-2); }
+.grille thead th.colle { z-index: 3; background: var(--surface-2); }
+
+.lien { color: inherit; text-decoration: none; font-weight: 600; }
+.lien:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.mono { font-family: var(--mono); font-size: .8rem; }
+.faible { color: var(--sourdine); }
+
+.puce {
+  display: inline-block;
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+  padding: .1rem .45rem;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.puceOk { background: var(--ok-doux); color: var(--ok); }
+.puceAttention { background: var(--attention-doux); color: var(--attention); }
+.puceCritique { background: var(--critique-doux); color: var(--critique); }
+.puceNeutre { background: var(--surface-2); color: var(--sourdine); }
+.puceAccent { background: var(--accent-doux); color: var(--accent); }
+
+.txtCritique { color: var(--critique); font-weight: 600; }
+.txtAttention { color: var(--attention); font-weight: 600; }
+
+/* ── barre d'outils ── */
+
+.outils {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.espace { margin-left: auto; }
+
+.bascule {
+  display: inline-flex;
+  border: 1px solid var(--trait);
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--surface-2);
+  gap: 2px;
+}
+.bascule button {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  border: 0;
+  background: none;
+  padding: .34rem .65rem;
+  cursor: pointer;
+  font-size: .79rem;
+  color: var(--sourdine);
+  border-radius: 6px;
+  transition: background .25s var(--ressort), color .2s, box-shadow .25s;
+}
+.bascule button:hover { color: var(--encre); }
+.bascule button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--encre);
+  font-weight: 600;
+  box-shadow: var(--om-1);
+}
+
+.exporter {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 1px solid var(--trait-fort);
+  background: var(--surface);
+  color: var(--encre);
+  padding: .44rem .8rem;
+  border-radius: 7px;
+  font-size: .82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .2s, transform .22s var(--ressort), box-shadow .22s;
+}
+.exporter:hover { background: var(--surface-2); transform: translateY(-1px); box-shadow: var(--om-1); }
+
+.compte { font-size: .78rem; color: var(--sourdine); margin: 0 0 .85rem; }
+
+.pied {
+  padding: .7rem 1rem;
+  border-top: 1px solid var(--trait);
+  background: var(--surface-2);
+  font-size: .74rem;
+  color: var(--sourdine);
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.vide {
+  padding: 2.6rem 1.6rem;
+  text-align: center;
+  color: var(--sourdine);
+  font-size: .89rem;
+}
+
+@media (max-width: 46rem) {
+  .colle { position: static; }
+}

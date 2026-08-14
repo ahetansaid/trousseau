@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { and, asc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { client, element } from "@/lib/db/schema";
+import { client, element, typeElement } from "@/lib/db/schema";
 import { exigerUtilisateur } from "@/lib/auth/garde";
-import { initiales, pluriel } from "@/lib/format";
+import { joursAvant } from "@/lib/elements";
+import { pluriel } from "@/lib/format";
 import BarreRecherche from "./barre-recherche";
+import VuesClients, { type LigneClient } from "./vues-clients";
 import styles from "./clients.module.css";
 
 export const metadata = { title: "Clients — Trousseau" };
@@ -33,18 +35,48 @@ export default async function PageClients({
     );
   }
 
-  const lignes = await db
+  const lignesBrutes = await db
     .select({
       id: client.id,
       nom: client.nom,
       type: client.type,
       ville: client.ville,
+      telephone: client.telephone,
+      email: client.email,
       statut: client.statut,
-      elements: sql<number>`(select count(*)::int from ${element} where ${element.clientId} = ${client.id})`,
+      documents: sql<number>`(
+        select count(*)::int from ${element}
+        join ${typeElement} on ${typeElement.id} = ${element.typeElementId}
+        where ${element.clientId} = ${client.id}
+          and ${element.statut} <> 'archive'
+          and ${typeElement.categorie} = 'document'
+      )`,
+      acces: sql<number>`(
+        select count(*)::int from ${element}
+        join ${typeElement} on ${typeElement.id} = ${element.typeElementId}
+        where ${element.clientId} = ${client.id}
+          and ${element.statut} <> 'archive'
+          and ${typeElement.categorie} = 'acces'
+      )`,
+      elements: sql<number>`(
+        select count(*)::int from ${element}
+        where ${element.clientId} = ${client.id} and ${element.statut} <> 'archive'
+      )`,
+      prochaine: sql<string | null>`(
+        select min(${element.dateExpiration})::text from ${element}
+        where ${element.clientId} = ${client.id}
+          and ${element.statut} <> 'archive'
+          and ${element.dateExpiration} is not null
+      )`,
     })
     .from(client)
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(asc(client.nom));
+
+  const lignes: LigneClient[] = lignesBrutes.map((l) => ({
+    ...l,
+    jours: joursAvant(l.prochaine),
+  }));
 
   const villes = (
     await db
@@ -58,6 +90,11 @@ export default async function PageClients({
 
   const admin = moi.role === "admin";
   const filtre = Boolean(q || ville);
+
+  const requete = new URLSearchParams();
+  if (q) requete.set("q", q);
+  if (ville) requete.set("ville", ville);
+  if (archives) requete.set("archives", "1");
 
   return (
     <div className={styles.zone}>
@@ -82,39 +119,7 @@ export default async function PageClients({
             {lignes.length} {pluriel(lignes.length, "client")}
             {filtre ? " trouvé" + (lignes.length > 1 ? "s" : "") : ""}
           </p>
-          <div className={styles.liste} data-guide="liste">
-            {lignes.map((c, i) => (
-              <Link
-                key={c.id}
-                href={`/clients/${c.id}`}
-                className={`${styles.item} ${c.statut === "archive" ? styles.archive : ""}`}
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                <span className={styles.jeton}>{initiales(c.nom)}</span>
-                <span className={styles.corps}>
-                  <span className={styles.nom}>{c.nom}</span>
-                  <span className={styles.sous}>
-                    {[c.ville, c.type === "particulier" ? "particulier" : "société"]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-                <span className={styles.stats}>
-                  <span className={styles.stat}>
-                    <span className={styles.statN}>{c.elements}</span>
-                    <span className={styles.statL}>éléments</span>
-                  </span>
-                </span>
-                <span
-                  className={`${styles.puce} ${
-                    c.statut === "actif" ? styles.puceOk : styles.puceNeutre
-                  }`}
-                >
-                  {c.statut}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <VuesClients lignes={lignes} admin={admin} requete={requete.toString()} />
         </>
       ) : (
         <div className={styles.vide}>
