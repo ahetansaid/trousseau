@@ -1,76 +1,31 @@
-import { and, asc, eq, ilike, ne, or, sql } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { client, element, typeElement } from "@/lib/db/schema";
 import { exigerUtilisateur } from "@/lib/auth/garde";
 import { noter } from "@/lib/journal";
 import { fabriquerCsv, reponseCsv, dateFichier, dateIso } from "@/lib/csv";
+import { lireClients } from "../donnees";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Export du portefeuille au format CSV.
  *
- * Ne sort que ce qui est déjà visible à l'écran : identité, compteurs et
- * prochaine échéance. Aucune valeur de champ secret ne passe par ici — les
- * mots de passe ne quittent l'application que par la révélation unitaire,
+ * Mêmes données que l'écran, par la même fonction : le fichier ne peut pas
+ * diverger de ce qui est affiché. Aucune valeur de champ secret n'y figure —
+ * les mots de passe ne quittent l'application que par la révélation unitaire,
  * qui est tracée.
  *
- * L'export lui-même est enregistré au journal : sortir tout le portefeuille
- * d'un coup est une action qui mérite de laisser une trace.
+ * L'export lui-même est enregistré : sortir tout le portefeuille d'un coup
+ * n'est pas une consultation ordinaire.
  */
 export async function GET(requete: Request) {
   const moi = await exigerUtilisateur();
-  const url = new URL(requete.url);
-  const q = url.searchParams.get("q");
-  const ville = url.searchParams.get("ville");
-  const archives = url.searchParams.get("archives");
+  const p = new URL(requete.url).searchParams;
+  const filtre = {
+    q: p.get("q") ?? undefined,
+    ville: p.get("ville") ?? undefined,
+    archives: p.get("archives") ?? undefined,
+  };
 
-  const conditions = [];
-  if (!archives) conditions.push(ne(client.statut, "archive"));
-  if (ville) conditions.push(eq(client.ville, ville));
-  if (q) {
-    const motif = `%${q}%`;
-    conditions.push(
-      or(
-        ilike(client.nom, motif),
-        ilike(client.ville, motif),
-        ilike(client.telephone, motif),
-        ilike(client.email, motif),
-      ),
-    );
-  }
-
-  const lignes = await db
-    .select({
-      nom: client.nom,
-      type: client.type,
-      ville: client.ville,
-      telephone: client.telephone,
-      email: client.email,
-      adresse: client.adresse,
-      statut: client.statut,
-      creeLe: client.creeLe,
-      documents: sql<number>`(
-        select count(*)::int from ${element}
-        join ${typeElement} on ${typeElement.id} = ${element.typeElementId}
-        where ${element.clientId} = ${client.id}
-          and ${element.statut} <> 'archive' and ${typeElement.categorie} = 'document'
-      )`,
-      acces: sql<number>`(
-        select count(*)::int from ${element}
-        join ${typeElement} on ${typeElement.id} = ${element.typeElementId}
-        where ${element.clientId} = ${client.id}
-          and ${element.statut} <> 'archive' and ${typeElement.categorie} = 'acces'
-      )`,
-      prochaine: sql<string | null>`(
-        select min(${element.dateExpiration})::text from ${element}
-        where ${element.clientId} = ${client.id}
-          and ${element.statut} <> 'archive' and ${element.dateExpiration} is not null
-      )`,
-    })
-    .from(client)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(asc(client.nom));
+  const lignes = await lireClients(filtre);
 
   const csv = fabriquerCsv(
     [
@@ -105,7 +60,7 @@ export async function GET(requete: Request) {
     utilisateurId: moi.id,
     action: "export",
     cible: "client",
-    details: { lignes: lignes.length, filtre: { q, ville, archives } },
+    details: { lignes: lignes.length, filtre },
   });
 
   return reponseCsv(`trousseau-clients-${dateFichier()}.csv`, csv);

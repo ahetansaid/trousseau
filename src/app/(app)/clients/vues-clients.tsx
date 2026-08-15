@@ -5,23 +5,9 @@ import { useEffect, useState } from "react";
 import { initiales } from "@/lib/format";
 import { useTri } from "../tri";
 import EnteteTriable from "../entete-triable";
+import type { LigneClient } from "./donnees";
 import styles from "../tableau.module.css";
 import cartes from "./clients.module.css";
-
-export type LigneClient = {
-  id: number;
-  nom: string;
-  type: string;
-  ville: string | null;
-  telephone: string | null;
-  email: string | null;
-  statut: string;
-  documents: number;
-  acces: number;
-  elements: number;
-  prochaine: string | null;
-  jours: number | null;
-};
 
 const CLE_VUE = "trousseau-vue-clients";
 
