@@ -1,4 +1,5 @@
 .zone { max-width: 60rem; animation: monter .55s var(--ressort) both; }
+.large { max-width: 82rem; animation: monter .55s var(--ressort) both; }
 
 .tete {
   display: flex;

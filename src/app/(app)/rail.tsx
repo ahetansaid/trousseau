@@ -9,8 +9,8 @@ import { BoutonGuide } from "./guide/guide";
 import styles from "./shell.module.css";
 
 const ENTREES = [
-  { href: "/bord", titre: "Tableau de bord" },
-  { href: "/clients", titre: "Clients" },
+  { href: "/bord", titre: "Répertoire" },
+  { href: "/clients", titre: "Fiches clients" },
   { href: "/inventaire", titre: "Inventaire" },
   { href: "/administration", titre: "Administration", adminSeul: true },
 ];
@@ -50,12 +50,12 @@ export default function Rail({ utilisateur }: { utilisateur: UtilisateurSession 
           <BasculeTheme />
         </div>
 
-        <div className={styles.qui}>
+        <Link href="/compte" className={styles.qui}>
           <span className={styles.quiNom}>{utilisateur.nom}</span>
           <span className={`${styles.role} ${admin ? styles.roleAdmin : ""}`}>
-            {admin ? "Administrateur" : "Lecteur"}
+            {admin ? "Administrateur" : "Lecteur"} · mon compte
           </span>
-        </div>
+        </Link>
         <form action={seDeconnecter}>
           <button type="submit" className={styles.sortir} style={{ width: "100%" }}>
             Se déconnecter

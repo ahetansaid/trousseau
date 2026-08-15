@@ -67,6 +67,16 @@ export async function lireSession(): Promise<UtilisateurSession | null> {
   return { id: u.id, nom: u.nom, email: u.email, role: u.role };
 }
 
+/**
+ * Empreinte de la session en cours, pour pouvoir la préserver quand on ferme
+ * toutes les autres — après un changement de mot de passe, par exemple.
+ */
+export async function lireSessionCourante(): Promise<string | null> {
+  const boite = await cookies();
+  const jeton = boite.get(COOKIE)?.value;
+  return jeton ? empreinte(jeton) : null;
+}
+
 export async function fermerSession(): Promise<void> {
   const boite = await cookies();
   const jeton = boite.get(COOKIE)?.value;

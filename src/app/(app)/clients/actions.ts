@@ -4,10 +4,12 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { client } from "@/lib/db/schema";
+import { client, element, typeElement } from "@/lib/db/schema";
 import { exigerAdmin, estInterdit } from "@/lib/auth/garde";
 import { noter } from "@/lib/journal";
 import { ACTIONS } from "@/lib/types";
+import { chiffrer } from "@/lib/crypto/secrets";
+import { lireChamps } from "@/lib/elements";
 
 export type EtatFiche = { erreur?: string; champs?: Record<string, string> };
 
@@ -59,6 +61,14 @@ async function admin(): Promise<{ id: number } | { refus: EtatFiche }> {
   }
 }
 
+/**
+ * Création d'un client, avec son compte d'accès dans la foulée.
+ *
+ * Le parcours en trois écrans — créer la fiche, l'ouvrir, y ajouter un
+ * élément — était trop long pour le geste courant : noter un client et
+ * l'accès qui va avec. Un seul formulaire suffit, et les types plus rares
+ * restent accessibles depuis la fiche.
+ */
 export async function creerClient(_precedent: EtatFiche, donnees: FormData): Promise<EtatFiche> {
   const moi = await admin();
   if ("refus" in moi) return moi.refus;
@@ -66,6 +76,10 @@ export async function creerClient(_precedent: EtatFiche, donnees: FormData): Pro
   const saisie = lire(donnees);
   const fautes = critiquer(saisie);
   if (fautes) return { champs: fautes };
+
+  const identifiant = String(donnees.get("acces_identifiant") ?? "").trim();
+  const motDePasse = String(donnees.get("acces_motdepasse") ?? "").trim();
+  const codeType = String(donnees.get("acces_type") ?? "PERNUM").trim() || "PERNUM";
 
   const [cree] = await db
     .insert(client)
@@ -90,9 +104,50 @@ export async function creerClient(_precedent: EtatFiche, donnees: FormData): Pro
     details: { nom: saisie.nom },
   });
 
+  if (identifiant || motDePasse) {
+    const [type] = await db
+      .select()
+      .from(typeElement)
+      .where(eq(typeElement.code, codeType))
+      .limit(1);
+
+    if (type) {
+      const champs = lireChamps(type.champs);
+      const contenu: Record<string, unknown> = {};
+
+      const champIdentifiant = champs.find(
+        (c) => c.type !== "secret" && /identifiant|numero|adresse|domaine|banque/.test(c.cle),
+      );
+      const champSecret = champs.find((c) => c.type === "secret");
+
+      if (identifiant && champIdentifiant) contenu[champIdentifiant.cle] = identifiant;
+      if (motDePasse && champSecret) contenu[champSecret.cle] = chiffrer(motDePasse);
+
+      const [element_] = await db
+        .insert(element)
+        .values({
+          clientId: cree.id,
+          typeElementId: type.id,
+          libelle: `${type.libelle} — ${saisie.nom}`,
+          donnees: contenu,
+          creePar: moi.id,
+          modifiePar: moi.id,
+        })
+        .returning({ id: element.id });
+
+      await noter({
+        utilisateurId: moi.id,
+        action: ACTIONS.CREATION,
+        cible: "element",
+        cibleId: element_.id,
+        details: { type: type.code, avecSecret: Boolean(motDePasse) },
+      });
+    }
+  }
+
   revalidatePath("/clients");
   revalidatePath("/bord");
-  redirect(`/clients/${cree.id}`);
+  redirect("/bord");
 }
 
 export async function modifierClient(

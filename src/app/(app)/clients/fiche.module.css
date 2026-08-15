@@ -147,6 +147,61 @@
   flex-wrap: wrap;
 }
 
+/* ── séparateur de section dans le formulaire ── */
+
+.separateur {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-top: .4rem;
+}
+.separateur span {
+  font-size: .66rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--sourdine);
+  white-space: nowrap;
+}
+.separateur::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--trait);
+}
+
+.enveloppeMdp { position: relative; display: flex; align-items: center; }
+.enveloppeMdp input { padding-right: 5rem; }
+.oeil {
+  position: absolute;
+  right: .5rem;
+  border: 0;
+  background: none;
+  color: var(--sourdine);
+  font-size: .74rem;
+  cursor: pointer;
+  padding: .25rem .4rem;
+  border-radius: 5px;
+  transition: color .2s, background .2s;
+}
+.oeil:hover { color: var(--accent); background: var(--surface-2); }
+
+.aide { font-size: .72rem; color: var(--sourdine); line-height: 1.55; }
+
+.plus {
+  border: 1px dashed var(--trait-fort);
+  background: none;
+  color: var(--sourdine);
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  cursor: pointer;
+  font-size: .82rem;
+  text-align: left;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.plus:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-doux); }
+
 .erreur {
   margin: 0;
   padding: .6rem .8rem;

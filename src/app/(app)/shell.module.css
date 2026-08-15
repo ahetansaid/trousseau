@@ -127,3 +127,8 @@
   .actif::before { display: none; }
   .contenu { padding: 1.3rem 1rem 3rem; }
 }
+
+/* le bloc d'identité mène au compte */
+.qui:hover .quiNom { color: var(--accent); }
+.qui { text-decoration: none; color: inherit; border-radius: 6px; transition: opacity .2s; }
+.qui:hover { opacity: .9; }
