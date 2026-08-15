@@ -323,6 +323,48 @@ export async function archiverClient(id: number): Promise<EtatFiche> {
   redirect("/clients");
 }
 
+/**
+ * Suppression définitive.
+ *
+ * L'archivage reste le geste normal : il sort la fiche des listes sans rien
+ * perdre. Celle-ci efface pour de bon — le client, ses éléments, ses mots de
+ * passe et ses pièces jointes, par cascade. Elle existe pour les saisies
+ * erronées, pas pour les dossiers clos.
+ *
+ * Le journal, lui, conserve la trace de l'opération : il est en ajout seul.
+ */
+export async function supprimerClient(id: number): Promise<EtatFiche> {
+  const moi = await admin();
+  if ("refus" in moi) return moi.refus;
+
+  const [avant] = await db
+    .select({ nom: client.nom })
+    .from(client)
+    .where(eq(client.id, id))
+    .limit(1);
+  if (!avant) return { erreur: "Ce client n'existe plus." };
+
+  const elements = await db
+    .select({ id: element.id })
+    .from(element)
+    .where(eq(element.clientId, id));
+
+  await db.delete(client).where(eq(client.id, id));
+
+  await noter({
+    utilisateurId: moi.id,
+    action: "suppression_definitive",
+    cible: "client",
+    cibleId: id,
+    details: { nom: avant.nom, elementsSupprimes: elements.length },
+  });
+
+  revalidatePath("/bord");
+  revalidatePath("/clients");
+  revalidatePath("/inventaire");
+  return {};
+}
+
 export async function retablirClient(id: number): Promise<EtatFiche> {
   const moi = await admin();
   if ("refus" in moi) return moi.refus;

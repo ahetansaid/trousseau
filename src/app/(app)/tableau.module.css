@@ -291,3 +291,80 @@
 @media (max-width: 46rem) {
   .colle { position: static; }
 }
+
+/* ── colonne des actions ── */
+
+.colonneActions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-left: 1px solid var(--trait);
+  text-align: right;
+  white-space: nowrap;
+}
+.grille tbody tr:hover .colonneActions { background: var(--surface-2); }
+.grille thead th.colonneActions { z-index: 3; background: var(--surface-2); }
+
+.actions { display: inline-flex; align-items: center; gap: .25rem; justify-content: flex-end; }
+
+.actionIcone {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--sourdine);
+  cursor: pointer;
+  transition: color .18s, background .18s, border-color .18s, transform .22s var(--ressort);
+}
+.actionIcone:hover {
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-color: var(--trait);
+  transform: translateY(-1px);
+}
+.actionIcone:last-of-type:hover { color: var(--critique); background: var(--critique-doux); }
+
+.actionDanger {
+  border: 0;
+  background: none;
+  color: var(--critique);
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+  padding: .1rem .35rem;
+  border-radius: 5px;
+  transition: background .2s;
+}
+.actionDanger:hover { background: var(--critique-doux); }
+
+.confirmation {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  animation: monter .25s var(--ressort) both;
+}
+.confirmationTexte { font-size: .76rem; color: var(--critique); font-weight: 600; }
+
+.boutonDanger {
+  border: 1px solid var(--critique);
+  background: var(--critique);
+  color: #FFF;
+  font-size: .76rem;
+  font-weight: 600;
+  padding: .22rem .55rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: filter .2s;
+}
+.boutonDanger:hover { filter: brightness(1.1); }
+.boutonDanger:disabled { opacity: .6; cursor: default; }
+
+.faute { font-size: .74rem; color: var(--critique); }
+
+@media (max-width: 46rem) {
+  .colonneActions { position: static; }
+}

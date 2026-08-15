@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { revelerSecret } from "../clients/[id]/elements/actions";
 import { useTri } from "../tri";
 import EnteteTriable from "../entete-triable";
+import ActionsLigne from "./actions-ligne";
 import type { LigneBord } from "./donnees";
 import styles from "../tableau.module.css";
 
@@ -154,6 +155,11 @@ export default function Repertoire({
                     <span className={styles.enteteFixe}>Mot de passe</span>
                   </th>
                   <EnteteTriable cle="notes" titre="Autres informations" colonne={colonne} sens={sens} onTri={basculer} />
+                  {admin ? (
+                    <th className={styles.colonneActions}>
+                      <span className={styles.enteteFixe}>Actions</span>
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -203,6 +209,11 @@ export default function Repertoire({
                     <td className={styles.notes} title={l.notes ?? ""}>
                       {l.notes || <span className={styles.faible}>—</span>}
                     </td>
+                    {admin ? (
+                      <td className={styles.colonneActions}>
+                        <ActionsLigne id={l.id} nom={l.nom} />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
