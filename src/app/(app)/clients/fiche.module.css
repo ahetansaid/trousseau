@@ -351,3 +351,75 @@
   .elItem { grid-template-columns: 1fr auto; gap: .6rem; }
   .fleche { display: none; }
 }
+
+/* ── dépôt de fichier ── */
+
+.inputFichier {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.depot {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--trait-fort);
+  border-radius: 9px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color .22s, background .22s, transform .22s var(--ressort);
+}
+.depot:hover { border-color: var(--accent); background: var(--accent-doux); transform: translateY(-1px); }
+.depot strong { font-size: .88rem; font-weight: 600; }
+.depot span { font-size: .75rem; color: var(--sourdine); }
+.depotRempli { border-style: solid; border-color: var(--ok); background: var(--ok-doux); }
+.depotRempli strong { color: var(--ok); }
+
+/* ── pièces jointes ── */
+
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: .6rem;
+  margin-bottom: .5rem;
+}
+.piece {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  box-shadow: var(--om-1);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .3s var(--ressort), box-shadow .3s, border-color .3s;
+}
+.piece:hover { transform: translateY(-2px); box-shadow: var(--om-2); border-color: var(--accent); }
+.pieceIcone {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-doux);
+  color: var(--accent);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  flex: none;
+}
+.pieceCorps { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.pieceNom {
+  font-weight: 600;
+  font-size: .85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pieceInfo { font-size: .74rem; color: var(--sourdine); }

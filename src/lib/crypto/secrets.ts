@@ -45,6 +45,22 @@ export function chiffrer(clair: string): ValeurChiffree {
   };
 }
 
+/** Même enveloppe, pour un contenu binaire : scans et photos. */
+export function chiffrerOctets(clair: Buffer): string {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", cle(), iv);
+  const ct = Buffer.concat([c.update(clair), c.final()]);
+  return [VERSION, iv.toString("base64"), ct.toString("base64"), c.getAuthTag().toString("base64")].join(":");
+}
+
+export function dechiffrerOctets(enveloppe: string): Buffer {
+  const [version, iv, ct, tag] = enveloppe.split(":");
+  if (version !== VERSION) throw new Error(`Version d'enveloppe inconnue : ${version}`);
+  const d = createDecipheriv("aes-256-gcm", cle(), Buffer.from(iv, "base64"));
+  d.setAuthTag(Buffer.from(tag, "base64"));
+  return Buffer.concat([d.update(Buffer.from(ct, "base64")), d.final()]);
+}
+
 export function dechiffrer(v: ValeurChiffree): string {
   const [version, iv, ct, tag] = v.__c.split(":");
   if (version !== VERSION) {

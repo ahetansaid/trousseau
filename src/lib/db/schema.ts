@@ -124,6 +124,33 @@ export const element = pgTable(
 );
 
 /**
+ * Pièces jointes : scans et photos des documents.
+ *
+ * Le contenu est stocké chiffré dans la base plutôt que confié à un service de
+ * fichiers. Deux raisons : aucune adresse publique ne peut fuiter, et la pièce
+ * suit la sauvegarde de la base. En contrepartie il faut rester sur des
+ * volumes modestes — quelques mégaoctets par pièce, pas des vidéos.
+ */
+export const fichier = pgTable(
+  "fichier",
+  {
+    id: serial("id").primaryKey(),
+    clientId: integer("client_id")
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    elementId: integer("element_id").references(() => element.id, { onDelete: "set null" }),
+    nom: text("nom").notNull(),
+    typeMime: text("type_mime").notNull(),
+    taille: integer("taille").notNull(),
+    /** Enveloppe AES-256-GCM encodée en base64, même schéma que les champs secrets. */
+    contenu: text("contenu").notNull(),
+    televerseLe: timestamp("televerse_le", { withTimezone: true }).notNull().defaultNow(),
+    televersePar: integer("televerse_par").references(() => utilisateur.id),
+  },
+  (t) => [index("idx_fichier_client").on(t.clientId), index("idx_fichier_element").on(t.elementId)],
+);
+
+/**
  * Journal en ajout seul. Ne contient jamais la valeur d'un champ secret :
  * on enregistre qu'un mot de passe a été consulté, jamais lequel.
  */

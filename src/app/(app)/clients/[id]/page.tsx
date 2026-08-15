@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { client, element, typeElement } from "@/lib/db/schema";
+import { client, element, fichier, typeElement } from "@/lib/db/schema";
 import { exigerUtilisateur } from "@/lib/auth/garde";
 import { dateFr, initiales } from "@/lib/format";
+import { taillePourHumain } from "@/lib/fichiers";
 import {
   joursAvant,
   lireChamps,
@@ -68,6 +69,18 @@ export default async function PageFicheClient({ params }: { params: Promise<{ id
       echeance: texteEcheance(jours),
     };
   });
+
+  const pieces = await db
+    .select({
+      id: fichier.id,
+      nom: fichier.nom,
+      typeMime: fichier.typeMime,
+      taille: fichier.taille,
+      televerseLe: fichier.televerseLe,
+    })
+    .from(fichier)
+    .where(eq(fichier.clientId, numero))
+    .orderBy(asc(fichier.televerseLe));
 
   const admin = moi.role === "admin";
   const archive = c.statut === "archive";
@@ -134,6 +147,33 @@ export default async function PageFicheClient({ params }: { params: Promise<{ id
           </div>
         ) : null}
       </div>
+
+      {pieces.length ? (
+        <>
+          <p className={styles.rubrique}>Pièces jointes · {pieces.length}</p>
+          <div className={styles.pieces}>
+            {pieces.map((p) => (
+              <a
+                key={p.id}
+                href={`/fichiers/${p.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.piece}
+              >
+                <span className={styles.pieceIcone} aria-hidden="true">
+                  {p.typeMime === "application/pdf" ? "PDF" : "IMG"}
+                </span>
+                <span className={styles.pieceCorps}>
+                  <span className={styles.pieceNom}>{p.nom}</span>
+                  <span className={styles.pieceInfo}>
+                    {taillePourHumain(p.taille)} · {dateFr(p.televerseLe, true)}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </>
+      ) : null}
 
       <div
         style={{

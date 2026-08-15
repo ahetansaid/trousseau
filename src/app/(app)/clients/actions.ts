@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -10,6 +10,7 @@ import { noter } from "@/lib/journal";
 import { ACTIONS } from "@/lib/types";
 import { chiffrer } from "@/lib/crypto/secrets";
 import { lireChamps } from "@/lib/elements";
+import { enregistrerFichier } from "@/lib/fichiers";
 
 export type EtatFiche = { erreur?: string; champs?: Record<string, string> };
 
@@ -104,50 +105,134 @@ export async function creerClient(_precedent: EtatFiche, donnees: FormData): Pro
     details: { nom: saisie.nom },
   });
 
-  if (identifiant || motDePasse) {
-    const [type] = await db
-      .select()
-      .from(typeElement)
-      .where(eq(typeElement.code, codeType))
-      .limit(1);
+  await enregistrerAcces(cree.id, saisie.nom, donnees, moi.id);
 
-    if (type) {
-      const champs = lireChamps(type.champs);
-      const contenu: Record<string, unknown> = {};
-
-      const champIdentifiant = champs.find(
-        (c) => c.type !== "secret" && /identifiant|numero|adresse|domaine|banque/.test(c.cle),
-      );
-      const champSecret = champs.find((c) => c.type === "secret");
-
-      if (identifiant && champIdentifiant) contenu[champIdentifiant.cle] = identifiant;
-      if (motDePasse && champSecret) contenu[champSecret.cle] = chiffrer(motDePasse);
-
-      const [element_] = await db
-        .insert(element)
-        .values({
-          clientId: cree.id,
-          typeElementId: type.id,
-          libelle: `${type.libelle} — ${saisie.nom}`,
-          donnees: contenu,
-          creePar: moi.id,
-          modifiePar: moi.id,
-        })
-        .returning({ id: element.id });
-
-      await noter({
-        utilisateurId: moi.id,
-        action: ACTIONS.CREATION,
-        cible: "element",
-        cibleId: element_.id,
-        details: { type: type.code, avecSecret: Boolean(motDePasse) },
-      });
-    }
-  }
+  const piece = await joindrePiece(donnees, cree.id, moi.id);
+  if (piece) return { erreur: piece, champs: { fichier: piece } };
 
   revalidatePath("/clients");
   revalidatePath("/bord");
   redirect("/bord");
+}
+
+/**
+ * Pièce jointe éventuelle du formulaire.
+ *
+ * Renvoie un message si le fichier est refusé, rien s'il n'y en avait pas ou
+ * s'il a été enregistré. Le client est déjà créé à ce stade : un fichier trop
+ * lourd ne doit pas faire perdre la saisie.
+ */
+async function joindrePiece(
+  donnees: FormData,
+  clientId: number,
+  auteurId: number,
+): Promise<string | null> {
+  const f = donnees.get("piece");
+  if (!(f instanceof File) || f.size === 0) return null;
+
+  const resultat = await enregistrerFichier(f, clientId, null, auteurId);
+  return "erreur" in resultat ? resultat.erreur : null;
+}
+
+/**
+ * Crée ou met à jour le compte d'accès principal d'un client.
+ *
+ * Un identifiant vide efface l'identifiant ; un mot de passe vide conserve
+ * celui déjà en base — c'est la règle appliquée partout ailleurs, et sans elle
+ * une correction de numéro de téléphone effacerait un mot de passe au passage.
+ */
+async function enregistrerAcces(
+  clientId: number,
+  nomClient: string,
+  donnees: FormData,
+  auteurId: number,
+): Promise<void> {
+  const identifiant = String(donnees.get("acces_identifiant") ?? "").trim();
+  const motDePasse = String(donnees.get("acces_motdepasse") ?? "").trim();
+  const codeType = String(donnees.get("acces_type") ?? "").trim();
+  if (!codeType) return;
+  if (!identifiant && !motDePasse) return;
+
+  const [type] = await db
+    .select()
+    .from(typeElement)
+    .where(eq(typeElement.code, codeType))
+    .limit(1);
+  if (!type) return;
+
+  const champs = lireChamps(type.champs);
+  const champIdentifiant = champs.find(
+    (c) => c.type !== "secret" && /identifiant|numero|adresse|domaine|banque|plateforme/.test(c.cle),
+  );
+  const champSecret = champs.find((c) => c.type === "secret");
+
+  const [existant] = await db
+    .select({ id: element.id, donnees: element.donnees, typeId: element.typeElementId })
+    .from(element)
+    .innerJoin(typeElement, eq(element.typeElementId, typeElement.id))
+    .where(
+      and(
+        eq(element.clientId, clientId),
+        eq(typeElement.categorie, "acces"),
+        ne(element.statut, "archive"),
+      ),
+    )
+    .orderBy(asc(typeElement.ordre))
+    .limit(1);
+
+  const contenu: Record<string, unknown> =
+    existant && existant.typeId === type.id
+      ? { ...((existant.donnees ?? {}) as Record<string, unknown>) }
+      : {};
+
+  if (champIdentifiant) contenu[champIdentifiant.cle] = identifiant || undefined;
+  if (motDePasse && champSecret) contenu[champSecret.cle] = chiffrer(motDePasse);
+
+  for (const cle of Object.keys(contenu)) {
+    if (contenu[cle] === undefined) delete contenu[cle];
+  }
+
+  if (existant) {
+    await db
+      .update(element)
+      .set({
+        typeElementId: type.id,
+        libelle: `${type.libelle} — ${nomClient}`,
+        donnees: contenu,
+        modifieLe: new Date(),
+        modifiePar: auteurId,
+      })
+      .where(eq(element.id, existant.id));
+
+    await noter({
+      utilisateurId: auteurId,
+      action: ACTIONS.MODIFICATION,
+      cible: "element",
+      cibleId: existant.id,
+      details: { type: type.code, motDePasseRemplace: Boolean(motDePasse) },
+    });
+    return;
+  }
+
+  const [cree] = await db
+    .insert(element)
+    .values({
+      clientId,
+      typeElementId: type.id,
+      libelle: `${type.libelle} — ${nomClient}`,
+      donnees: contenu,
+      creePar: auteurId,
+      modifiePar: auteurId,
+    })
+    .returning({ id: element.id });
+
+  await noter({
+    utilisateurId: auteurId,
+    action: ACTIONS.CREATION,
+    cible: "element",
+    cibleId: cree.id,
+    details: { type: type.code, avecSecret: Boolean(motDePasse) },
+  });
 }
 
 export async function modifierClient(
@@ -179,6 +264,16 @@ export async function modifierClient(
       modifieLe: new Date(),
     })
     .where(eq(client.id, id));
+
+  /*
+    Le compte d'accès se corrige depuis le même écran que le reste.
+    Sans quoi le tableau montrerait un identifiant et un mot de passe
+    qu'on ne pourrait pas modifier là où on les a saisis.
+  */
+  await enregistrerAcces(id, saisie.nom, donnees, moi.id);
+
+  const piece = await joindrePiece(donnees, id, moi.id);
+  if (piece) return { erreur: piece, champs: { fichier: piece } };
 
   const change = Object.keys(saisie).filter(
     (c) => String((saisie as never)[c] ?? "") !== String((avant as never)[c] ?? ""),

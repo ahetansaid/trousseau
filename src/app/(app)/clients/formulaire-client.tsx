@@ -6,7 +6,14 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import type { EtatFiche } from "./actions";
 import type { Client } from "@/lib/db/schema";
+import { ACCEPT_HTML } from "@/lib/fichiers-const";
 import styles from "./fiche.module.css";
+
+function taille(octets: number): string {
+  if (octets < 1024) return `${octets} o`;
+  if (octets < 1024 * 1024) return `${Math.round(octets / 1024)} Ko`;
+  return `${(octets / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`;
+}
 
 function Valider({ intitule }: { intitule: string }) {
   const { pending } = useFormStatus();
@@ -18,6 +25,13 @@ function Valider({ intitule }: { intitule: string }) {
 }
 
 export type TypeAcces = { code: string; libelle: string };
+
+/** Le compte d'accès déjà enregistré, s'il y en a un. */
+export type AccesExistant = {
+  code: string;
+  identifiant: string;
+  aMotDePasse: boolean;
+};
 
 /**
  * Saisie d'un client.
@@ -32,16 +46,19 @@ export default function FormulaireClient({
   intitule,
   retour,
   typesAcces = [],
+  acces,
 }: {
   action: (precedent: EtatFiche, donnees: FormData) => Promise<EtatFiche>;
   client?: Client;
   intitule: string;
   retour: string;
   typesAcces?: TypeAcces[];
+  acces?: AccesExistant | null;
 }) {
   const [etat, envoyer] = useActionState<EtatFiche, FormData>(action, {});
   const [voirPlus, setVoirPlus] = useState(false);
   const [voirMdp, setVoirMdp] = useState(false);
+  const [piece, setPiece] = useState<{ nom: string; taille: number } | null>(null);
   const f = etat.champs ?? {};
   const creation = !client;
 
@@ -91,7 +108,7 @@ export default function FormulaireClient({
           />
         </div>
 
-        {creation && typesAcces.length ? (
+        {typesAcces.length ? (
           <>
             <div className={styles.separateur}>
               <span>Compte d&apos;accès</span>
@@ -99,7 +116,11 @@ export default function FormulaireClient({
 
             <div className={styles.champ}>
               <label htmlFor="acces_type">Type de compte</label>
-              <select id="acces_type" name="acces_type" defaultValue="PERNUM">
+              <select
+                id="acces_type"
+                name="acces_type"
+                defaultValue={acces?.code ?? "PERNUM"}
+              >
                 {typesAcces.map((t) => (
                   <option key={t.code} value={t.code}>
                     {t.libelle}
@@ -114,6 +135,7 @@ export default function FormulaireClient({
                 id="acces_identifiant"
                 name="acces_identifiant"
                 autoComplete="off"
+                defaultValue={acces?.identifiant ?? ""}
                 placeholder="Identifiant du compte"
               />
             </div>
@@ -127,7 +149,11 @@ export default function FormulaireClient({
                   type={voirMdp ? "text" : "password"}
                   autoComplete="new-password"
                   spellCheck={false}
-                  placeholder="Il sera chiffré à l'enregistrement"
+                  placeholder={
+                    acces?.aMotDePasse
+                      ? "Enregistré — saisir pour remplacer"
+                      : "Il sera chiffré à l'enregistrement"
+                  }
                 />
                 <button
                   type="button"
@@ -139,8 +165,9 @@ export default function FormulaireClient({
                 </button>
               </div>
               <span className={styles.aide}>
-                Laissez vide si ce client n&apos;a pas de compte. D&apos;autres accès et documents
-                s&apos;ajoutent ensuite depuis sa fiche.
+                {acces?.aMotDePasse
+                  ? "Un mot de passe est déjà enregistré. Laissez ce champ vide pour le conserver."
+                  : "Laissez vide si ce client n'a pas de compte. D'autres accès et documents s'ajoutent depuis sa fiche."}
               </span>
             </div>
           </>
@@ -154,6 +181,38 @@ export default function FormulaireClient({
             defaultValue={client?.notes ?? ""}
             placeholder="Ce qu'il est utile de savoir sur ce dossier."
           />
+        </div>
+
+        <div className={`${styles.champ} ${styles.champLarge}`}>
+          <label htmlFor="piece">Pièce jointe</label>
+          <label className={`${styles.depot} ${piece ? styles.depotRempli : ""}`} htmlFor="piece">
+            <input
+              id="piece"
+              name="piece"
+              type="file"
+              accept={ACCEPT_HTML}
+              className={styles.inputFichier}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                setPiece(f ? { nom: f.name, taille: f.size } : null);
+              }}
+            />
+            {piece ? (
+              <>
+                <strong>{piece.nom}</strong>
+                <span>{taille(piece.taille)} — cliquez pour changer</span>
+              </>
+            ) : (
+              <>
+                <strong>Choisir un fichier</strong>
+                <span>Scan ou photo — PDF, JPEG, PNG. 5 Mo au plus.</span>
+              </>
+            )}
+          </label>
+          {f.fichier ? <span className={styles.faute}>{f.fichier}</span> : null}
+          {piece && piece.taille > 5 * 1024 * 1024 ? (
+            <span className={styles.faute}>Ce fichier dépasse 5 Mo et sera refusé.</span>
+          ) : null}
         </div>
 
         {/* les champs plus rares restent disponibles, sans encombrer l'écran */}
