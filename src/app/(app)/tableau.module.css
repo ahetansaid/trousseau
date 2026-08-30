@@ -368,3 +368,51 @@
 @media (max-width: 46rem) {
   .colonneActions { position: static; }
 }
+
+/* ═══════════════════════════════════════════════
+   Rendu tableur : quadrillage complet, lignes
+   serrées, colonne de numéros. On s'approche
+   d'une feuille de calcul sans en copier la
+   froideur — la palette et les arrondis restent
+   ceux de l'application.
+   ═══════════════════════════════════════════════ */
+
+.quadrille { font-size: .82rem; }
+
+.quadrille thead th {
+  border-right: 1px solid var(--trait-fort);
+  border-bottom: 1px solid var(--trait-fort);
+}
+.quadrille thead th:last-child { border-right: 0; }
+
+.quadrille tbody td {
+  padding: .42rem .8rem;
+  border-right: 1px solid var(--trait);
+  border-bottom: 1px solid var(--trait);
+}
+.quadrille tbody td:last-child { border-right: 0; }
+
+/* une ligne sur deux teintée, comme dans un tableur */
+.quadrille tbody tr:nth-child(even) td { background: var(--surface-2); }
+.quadrille tbody tr:nth-child(even) .colle,
+.quadrille tbody tr:nth-child(even) .colonneActions { background: var(--surface-2); }
+.quadrille tbody tr:hover td,
+.quadrille tbody tr:hover .colle,
+.quadrille tbody tr:hover .colonneActions { background: var(--accent-doux); }
+
+.quadrille .entete { padding: .52rem .8rem; }
+.quadrille .enteteFixe { padding: .52rem .8rem; }
+
+/* colonne de numéros de ligne */
+.numeroLigne {
+  width: 2.6rem;
+  min-width: 2.6rem;
+  text-align: center;
+  color: var(--sourdine);
+  font-variant-numeric: tabular-nums;
+  font-size: .74rem;
+  background: var(--surface-2);
+  border-right: 1px solid var(--trait-fort);
+}
+.quadrille tbody tr:hover .numeroLigne { color: var(--encre); }
+.quadrille .numeroLigne .enteteFixe { text-align: center; padding-left: 0; padding-right: 0; }

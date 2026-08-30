@@ -6,27 +6,33 @@ import { revelerSecret } from "../clients/[id]/elements/actions";
 import { useTri } from "../tri";
 import EnteteTriable from "../entete-triable";
 import ActionsLigne from "./actions-ligne";
-import type { LigneBord } from "./donnees";
+import type { CleSecrete, LigneBord } from "./donnees";
 import styles from "../tableau.module.css";
 
-/** Cellule du mot de passe : masquée, révélée sur demande, copiable. */
+/**
+ * Cellule d'un code secret : masquée, révélée sur demande, copiable.
+ *
+ * La valeur ne traverse le réseau qu'au clic, et ce clic part au journal.
+ * Trois colonnes du tableau s'appuient dessus : MasterPin, Verificon et le
+ * mot de passe.
+ */
 function CelluleSecret({
-  ligne,
+  elementId,
+  cle,
+  rempli,
   admin,
 }: {
-  ligne: LigneBord;
+  elementId: number | null;
+  cle: CleSecrete;
+  rempli: boolean;
   admin: boolean;
 }) {
   const [valeur, setValeur] = useState<string | null>(null);
   const [copie, setCopie] = useState(false);
   const [enCours, demarrer] = useTransition();
 
-  if (!ligne.aSecret || !ligne.elementId || !ligne.cleSecret) {
-    return <span className={styles.faible}>—</span>;
-  }
-  if (!admin) {
-    return <span className={styles.faible}>réservé</span>;
-  }
+  if (!rempli || !elementId) return <span className={styles.faible}>—</span>;
+  if (!admin) return <span className={styles.faible}>réservé</span>;
 
   if (valeur === null) {
     return (
@@ -36,17 +42,17 @@ function CelluleSecret({
         disabled={enCours}
         onClick={() =>
           demarrer(async () => {
-            const r = await revelerSecret(ligne.elementId!, ligne.cleSecret!);
+            const r = await revelerSecret(elementId, cle);
             setValeur(r.valeur ?? "");
           })
         }
       >
         <span className={styles.points} aria-hidden="true">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <i key={i} />
           ))}
         </span>
-        {enCours ? "…" : "Révéler"}
+        {enCours ? "…" : "voir"}
       </button>
     );
   }
@@ -66,26 +72,20 @@ function CelluleSecret({
         {copie ? "copié" : "copier"}
       </button>
       <button type="button" className={styles.actionCellule} onClick={() => setValeur(null)}>
-        masquer
+        ×
       </button>
     </span>
   );
 }
 
-export default function Repertoire({
-  lignes,
-  admin,
-}: {
-  lignes: LigneBord[];
-  admin: boolean;
-}) {
+export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; admin: boolean }) {
   const [recherche, setRecherche] = useState("");
 
   const filtrees = useMemo(() => {
     const q = recherche.toLowerCase().trim();
     if (!q) return lignes;
     return lignes.filter((l) =>
-      [l.nom, l.email, l.telephone, l.identifiant, l.compte, l.notes]
+      [l.nom, l.email, l.telephone, l.pernum, l.observation]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q)),
     );
@@ -100,7 +100,7 @@ export default function Repertoire({
           type="search"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher un client, un email, un numéro…"
+          placeholder="Rechercher un nom, un email, un PERNUM…"
           aria-label="Rechercher"
           className={styles.champRecherche}
         />
@@ -117,7 +117,7 @@ export default function Repertoire({
 
         {admin ? (
           <Link href="/clients/nouveau" className={styles.ajouter}>
-            + Nouveau client
+            + Nouvel enregistrement
           </Link>
         ) : null}
       </div>
@@ -126,7 +126,7 @@ export default function Repertoire({
         {triees.length === 0 ? (
           <div className={styles.vide}>
             {recherche ? (
-              "Aucun client ne correspond à cette recherche."
+              "Aucune ligne ne correspond à cette recherche."
             ) : (
               <>
                 Le répertoire est vide.
@@ -134,7 +134,7 @@ export default function Repertoire({
                   <>
                     <br />
                     <Link href="/clients/nouveau" className={styles.lien}>
-                      Enregistrer le premier client
+                      Enregistrer la première ligne
                     </Link>
                   </>
                 ) : null}
@@ -143,18 +143,26 @@ export default function Repertoire({
           </div>
         ) : (
           <div className={styles.defile}>
-            <table className={styles.grille}>
+            <table className={`${styles.grille} ${styles.quadrille}`}>
               <thead>
                 <tr>
-                  <EnteteTriable cle="nom" titre="Client" colonne={colonne} sens={sens} onTri={basculer} colle />
+                  <th className={`${styles.colle} ${styles.numeroLigne}`}>
+                    <span className={styles.enteteFixe}>#</span>
+                  </th>
+                  <EnteteTriable cle="nom" titre="Nom et Prénom" colonne={colonne} sens={sens} onTri={basculer} />
                   <EnteteTriable cle="email" titre="Email" colonne={colonne} sens={sens} onTri={basculer} />
-                  <EnteteTriable cle="telephone" titre="Numéro" colonne={colonne} sens={sens} onTri={basculer} />
-                  <EnteteTriable cle="compte" titre="Compte" colonne={colonne} sens={sens} onTri={basculer} />
-                  <EnteteTriable cle="identifiant" titre="Identifiant" colonne={colonne} sens={sens} onTri={basculer} />
+                  <EnteteTriable cle="pernum" titre="PERNUM" colonne={colonne} sens={sens} onTri={basculer} />
+                  <th>
+                    <span className={styles.enteteFixe}>MasterPin</span>
+                  </th>
+                  <th>
+                    <span className={styles.enteteFixe}>Verificon</span>
+                  </th>
                   <th>
                     <span className={styles.enteteFixe}>Mot de passe</span>
                   </th>
-                  <EnteteTriable cle="notes" titre="Autres informations" colonne={colonne} sens={sens} onTri={basculer} />
+                  <EnteteTriable cle="telephone" titre="Numéro de tél" colonne={colonne} sens={sens} onTri={basculer} />
+                  <EnteteTriable cle="observation" titre="Observation" colonne={colonne} sens={sens} onTri={basculer} />
                   {admin ? (
                     <th className={styles.colonneActions}>
                       <span className={styles.enteteFixe}>Actions</span>
@@ -165,16 +173,22 @@ export default function Repertoire({
               <tbody>
                 {triees.map((l, i) => (
                   <tr key={l.id} style={{ "--i": i } as React.CSSProperties}>
-                    <td className={styles.colle}>
+                    <td className={`${styles.colle} ${styles.numeroLigne}`}>{i + 1}</td>
+
+                    <td>
                       <Link href={`/clients/${l.id}`} className={styles.lien}>
                         {l.nom}
                       </Link>
                       {l.autres > 0 ? (
-                        <span className={`${styles.puce} ${styles.puceNeutre}`} style={{ marginLeft: ".45rem" }}>
+                        <span
+                          className={`${styles.puce} ${styles.puceNeutre}`}
+                          style={{ marginLeft: ".4rem" }}
+                        >
                           +{l.autres}
                         </span>
                       ) : null}
                     </td>
+
                     <td>
                       {l.email ? (
                         <a href={`mailto:${l.email}`} className={styles.lienDoux}>
@@ -184,6 +198,36 @@ export default function Repertoire({
                         <span className={styles.faible}>—</span>
                       )}
                     </td>
+
+                    <td className={styles.mono}>
+                      {l.pernum ?? <span className={styles.faible}>—</span>}
+                    </td>
+
+                    <td>
+                      <CelluleSecret
+                        elementId={l.elementId}
+                        cle="masterpin"
+                        rempli={l.secrets.masterpin}
+                        admin={admin}
+                      />
+                    </td>
+                    <td>
+                      <CelluleSecret
+                        elementId={l.elementId}
+                        cle="verificon"
+                        rempli={l.secrets.verificon}
+                        admin={admin}
+                      />
+                    </td>
+                    <td>
+                      <CelluleSecret
+                        elementId={l.elementId}
+                        cle="mot_de_passe"
+                        rempli={l.secrets.mot_de_passe}
+                        admin={admin}
+                      />
+                    </td>
+
                     <td className={styles.mono}>
                       {l.telephone ? (
                         <a href={`tel:${l.telephone.replace(/\s/g, "")}`} className={styles.lienDoux}>
@@ -193,22 +237,11 @@ export default function Repertoire({
                         <span className={styles.faible}>—</span>
                       )}
                     </td>
-                    <td>
-                      {l.compte ? (
-                        <span className={`${styles.puce} ${styles.puceAccent}`}>{l.compte}</span>
-                      ) : (
-                        <span className={styles.faible}>—</span>
-                      )}
+
+                    <td className={styles.notes} title={l.observation ?? ""}>
+                      {l.observation || <span className={styles.faible}>—</span>}
                     </td>
-                    <td className={styles.mono}>
-                      {l.identifiant ?? <span className={styles.faible}>—</span>}
-                    </td>
-                    <td>
-                      <CelluleSecret ligne={l} admin={admin} />
-                    </td>
-                    <td className={styles.notes} title={l.notes ?? ""}>
-                      {l.notes || <span className={styles.faible}>—</span>}
-                    </td>
+
                     {admin ? (
                       <td className={styles.colonneActions}>
                         <ActionsLigne id={l.id} nom={l.nom} />
@@ -223,11 +256,11 @@ export default function Repertoire({
 
         <div className={styles.pied}>
           <span>
-            {triees.length} client{triees.length > 1 ? "s" : ""}
+            {triees.length} ligne{triees.length > 1 ? "s" : ""}
             {triees.length !== lignes.length ? ` sur ${lignes.length}` : ""}
           </span>
           <span>Cliquez un en-tête pour trier</span>
-          {admin ? <span>Chaque mot de passe révélé est enregistré au journal</span> : null}
+          {admin ? <span>Chaque code révélé est enregistré au journal</span> : null}
         </div>
       </div>
     </>

@@ -9,7 +9,6 @@ import { exigerAdmin, estInterdit } from "@/lib/auth/garde";
 import { noter } from "@/lib/journal";
 import { ACTIONS } from "@/lib/types";
 import { chiffrer } from "@/lib/crypto/secrets";
-import { lireChamps } from "@/lib/elements";
 import { enregistrerFichier } from "@/lib/fichiers";
 
 export type EtatFiche = { erreur?: string; champs?: Record<string, string> };
@@ -78,10 +77,6 @@ export async function creerClient(_precedent: EtatFiche, donnees: FormData): Pro
   const fautes = critiquer(saisie);
   if (fautes) return { champs: fautes };
 
-  const identifiant = String(donnees.get("acces_identifiant") ?? "").trim();
-  const motDePasse = String(donnees.get("acces_motdepasse") ?? "").trim();
-  const codeType = String(donnees.get("acces_type") ?? "PERNUM").trim() || "PERNUM";
-
   const [cree] = await db
     .insert(client)
     .values({
@@ -135,11 +130,12 @@ async function joindrePiece(
 }
 
 /**
- * Crée ou met à jour le compte d'accès principal d'un client.
+ * Crée ou met à jour le compte PERNUM du client.
  *
- * Un identifiant vide efface l'identifiant ; un mot de passe vide conserve
- * celui déjà en base — c'est la règle appliquée partout ailleurs, et sans elle
- * une correction de numéro de téléphone effacerait un mot de passe au passage.
+ * Quatre champs : le numéro PERNUM en clair, puis MasterPin, Verificon et le
+ * mot de passe, chiffrés. Un code laissé vide conserve celui déjà en base —
+ * sans cette règle, corriger un numéro de téléphone effacerait les trois codes
+ * au passage.
  */
 async function enregistrerAcces(
   clientId: number,
@@ -147,57 +143,57 @@ async function enregistrerAcces(
   donnees: FormData,
   auteurId: number,
 ): Promise<void> {
-  const identifiant = String(donnees.get("acces_identifiant") ?? "").trim();
-  const motDePasse = String(donnees.get("acces_motdepasse") ?? "").trim();
-  const codeType = String(donnees.get("acces_type") ?? "").trim();
-  if (!codeType) return;
-  if (!identifiant && !motDePasse) return;
+  const t = (cle: string) => String(donnees.get(cle) ?? "").trim();
+  const pernum = t("pernum_pernum");
+  const codes = {
+    masterpin: t("pernum_masterpin"),
+    verificon: t("pernum_verificon"),
+    mot_de_passe: t("pernum_motdepasse"),
+  };
+
+  const aQuelqueChose = pernum || codes.masterpin || codes.verificon || codes.mot_de_passe;
 
   const [type] = await db
     .select()
     .from(typeElement)
-    .where(eq(typeElement.code, codeType))
+    .where(eq(typeElement.code, "PERNUM"))
     .limit(1);
   if (!type) return;
 
-  const champs = lireChamps(type.champs);
-  const champIdentifiant = champs.find(
-    (c) => c.type !== "secret" && /identifiant|numero|adresse|domaine|banque|plateforme/.test(c.cle),
-  );
-  const champSecret = champs.find((c) => c.type === "secret");
-
   const [existant] = await db
-    .select({ id: element.id, donnees: element.donnees, typeId: element.typeElementId })
+    .select({ id: element.id, donnees: element.donnees })
     .from(element)
-    .innerJoin(typeElement, eq(element.typeElementId, typeElement.id))
     .where(
       and(
         eq(element.clientId, clientId),
-        eq(typeElement.categorie, "acces"),
+        eq(element.typeElementId, type.id),
         ne(element.statut, "archive"),
       ),
     )
-    .orderBy(asc(typeElement.ordre))
     .limit(1);
 
-  const contenu: Record<string, unknown> =
-    existant && existant.typeId === type.id
-      ? { ...((existant.donnees ?? {}) as Record<string, unknown>) }
-      : {};
+  if (!aQuelqueChose && !existant) return;
 
-  if (champIdentifiant) contenu[champIdentifiant.cle] = identifiant || undefined;
-  if (motDePasse && champSecret) contenu[champSecret.cle] = chiffrer(motDePasse);
+  const contenu: Record<string, unknown> = existant
+    ? { ...((existant.donnees ?? {}) as Record<string, unknown>) }
+    : {};
 
-  for (const cle of Object.keys(contenu)) {
-    if (contenu[cle] === undefined) delete contenu[cle];
+  if (pernum) contenu.pernum = pernum;
+  else delete contenu.pernum;
+
+  for (const [cle, valeur] of Object.entries(codes)) {
+    if (valeur) contenu[cle] = chiffrer(valeur);
   }
+
+  const remplaces = Object.entries(codes)
+    .filter(([, v]) => Boolean(v))
+    .map(([cle]) => cle);
 
   if (existant) {
     await db
       .update(element)
       .set({
-        typeElementId: type.id,
-        libelle: `${type.libelle} — ${nomClient}`,
+        libelle: `Compte PERNUM — ${nomClient}`,
         donnees: contenu,
         modifieLe: new Date(),
         modifiePar: auteurId,
@@ -209,7 +205,7 @@ async function enregistrerAcces(
       action: ACTIONS.MODIFICATION,
       cible: "element",
       cibleId: existant.id,
-      details: { type: type.code, motDePasseRemplace: Boolean(motDePasse) },
+      details: { type: "PERNUM", codesRemplaces: remplaces },
     });
     return;
   }
@@ -219,7 +215,7 @@ async function enregistrerAcces(
     .values({
       clientId,
       typeElementId: type.id,
-      libelle: `${type.libelle} — ${nomClient}`,
+      libelle: `Compte PERNUM — ${nomClient}`,
       donnees: contenu,
       creePar: auteurId,
       modifiePar: auteurId,
@@ -231,7 +227,7 @@ async function enregistrerAcces(
     action: ACTIONS.CREATION,
     cible: "element",
     cibleId: cree.id,
-    details: { type: type.code, avecSecret: Boolean(motDePasse) },
+    details: { type: "PERNUM", codesRenseignes: remplaces },
   });
 }
 

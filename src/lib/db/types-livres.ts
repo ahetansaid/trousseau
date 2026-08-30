@@ -107,9 +107,10 @@ export const TYPES_LIVRES: TypeLivre[] = [
     aEcheance: false,
     ordre: 100,
     champs: [
-      { cle: "identifiant", libelle: "Identifiant", type: "texte", requis: true },
+      { cle: "pernum", libelle: "PERNUM", type: "texte" },
+      { cle: "masterpin", libelle: "MasterPin", type: "secret" },
+      { cle: "verificon", libelle: "Verificon", type: "secret" },
       { cle: "mot_de_passe", libelle: "Mot de passe", type: "secret" },
-      { cle: "npi", libelle: "NPI rattaché", type: "texte" },
     ],
   },
   {

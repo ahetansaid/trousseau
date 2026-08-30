@@ -1,34 +1,42 @@
 import "server-only";
-import { asc, eq, ne, and } from "drizzle-orm";
+import { asc, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { client, element, typeElement } from "@/lib/db/schema";
 import { estChiffre } from "@/lib/crypto/secrets";
 import { lireChamps, type Donnees } from "@/lib/elements";
+
+/** Les colonnes secrètes du compte PERNUM, dans l'ordre du tableau. */
+export const CLES_SECRETES = ["masterpin", "verificon", "mot_de_passe"] as const;
+export type CleSecrete = (typeof CLES_SECRETES)[number];
 
 export type LigneBord = {
   id: number;
   nom: string;
   email: string | null;
   telephone: string | null;
-  notes: string | null;
+  observation: string | null;
   statut: string;
-  /** Le compte d'accès principal, s'il existe. */
+  /** Élément PERNUM rattaché, s'il existe : c'est lui qui porte les secrets. */
   elementId: number | null;
-  compte: string | null;
-  identifiant: string | null;
-  cleSecret: string | null;
-  aSecret: boolean;
+  pernum: string | null;
+  /** Pour chaque colonne secrète : une valeur est-elle enregistrée ? */
+  secrets: Record<CleSecrete, boolean>;
   autres: number;
 };
 
+const VIDE: Record<CleSecrete, boolean> = {
+  masterpin: false,
+  verificon: false,
+  mot_de_passe: false,
+};
+
 /**
- * Le répertoire tel qu'il s'affiche au tableau de bord : une ligne par client,
- * avec son accès principal.
+ * Le répertoire, une ligne par client.
  *
- * L'accès principal est le premier élément de catégorie « accès ». Les autres
- * éléments sont comptés, et se consultent depuis la fiche. Aucune valeur
- * secrète n'est renvoyée ici : seulement l'indication qu'il en existe une, et
- * la clé du champ pour pouvoir la demander plus tard.
+ * Les colonnes viennent de deux endroits : l'identité et l'observation sont sur
+ * le client, le PERNUM et ses trois codes sur l'élément d'accès. Aucune valeur
+ * secrète ne remonte ici — seulement l'indication qu'il en existe une, pour
+ * savoir s'il faut proposer de la révéler.
  */
 export async function lireBord(inclureArchives = false): Promise<LigneBord[]> {
   const clients = await db
@@ -37,7 +45,7 @@ export async function lireBord(inclureArchives = false): Promise<LigneBord[]> {
       nom: client.nom,
       email: client.email,
       telephone: client.telephone,
-      notes: client.notes,
+      observation: client.notes,
       statut: client.statut,
     })
     .from(client)
@@ -51,8 +59,8 @@ export async function lireBord(inclureArchives = false): Promise<LigneBord[]> {
       id: element.id,
       clientId: element.clientId,
       donnees: element.donnees,
+      code: typeElement.code,
       categorie: typeElement.categorie,
-      typeLibelle: typeElement.libelle,
       ordre: typeElement.ordre,
       champs: typeElement.champs,
     })
@@ -70,32 +78,28 @@ export async function lireBord(inclureArchives = false): Promise<LigneBord[]> {
 
   return clients.map((c) => {
     const siens = parClient.get(c.id) ?? [];
-    const acces = siens.find((e) => e.categorie === "acces");
+    /* le compte PERNUM d'abord, sinon le premier accès venu */
+    const acces =
+      siens.find((e) => e.code === "PERNUM") ?? siens.find((e) => e.categorie === "acces");
 
     if (!acces) {
-      return {
-        ...c,
-        elementId: null,
-        compte: null,
-        identifiant: null,
-        cleSecret: null,
-        aSecret: false,
-        autres: siens.length,
-      };
+      return { ...c, elementId: null, pernum: null, secrets: { ...VIDE }, autres: siens.length };
     }
 
     const champs = lireChamps(acces.champs);
     const donnees = (acces.donnees ?? {}) as Donnees;
-    const champIdentifiant = champs.find((ch) => ch.type !== "secret" && donnees[ch.cle]);
-    const champSecret = champs.find((ch) => ch.type === "secret");
+    const champTexte = champs.find((ch) => ch.type !== "secret" && donnees[ch.cle]);
+
+    const secrets = { ...VIDE };
+    for (const cle of CLES_SECRETES) {
+      secrets[cle] = estChiffre(donnees[cle]);
+    }
 
     return {
       ...c,
       elementId: acces.id,
-      compte: acces.typeLibelle,
-      identifiant: champIdentifiant ? String(donnees[champIdentifiant.cle]) : null,
-      cleSecret: champSecret?.cle ?? null,
-      aSecret: Boolean(champSecret && estChiffre(donnees[champSecret.cle])),
+      pernum: champTexte ? String(donnees[champTexte.cle]) : null,
+      secrets,
       autres: siens.length - 1,
     };
   });

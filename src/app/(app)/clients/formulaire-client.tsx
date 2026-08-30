@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { EtatFiche } from "./actions";
 import type { Client } from "@/lib/db/schema";
@@ -24,40 +23,74 @@ function Valider({ intitule }: { intitule: string }) {
   );
 }
 
-export type TypeAcces = { code: string; libelle: string };
-
-/** Le compte d'accès déjà enregistré, s'il y en a un. */
+/** Ce qui est déjà enregistré pour ce client, pour pré-remplir. */
 export type AccesExistant = {
-  code: string;
-  identifiant: string;
-  aMotDePasse: boolean;
+  pernum: string;
+  masterpin: boolean;
+  verificon: boolean;
+  motDePasse: boolean;
 };
 
+/** Champ de code secret : masqué, avec bascule d'affichage. */
+function ChampCode({
+  nom,
+  libelle,
+  dejaRempli,
+}: {
+  nom: string;
+  libelle: string;
+  dejaRempli: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className={styles.champ}>
+      <label htmlFor={nom}>{libelle}</label>
+      <div className={styles.enveloppeMdp}>
+        <input
+          id={nom}
+          name={nom}
+          type={visible ? "text" : "password"}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={dejaRempli ? "Enregistré — saisir pour remplacer" : ""}
+        />
+        <button
+          type="button"
+          className={styles.oeil}
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? "Masquer" : "Afficher"}
+        >
+          {visible ? "Masquer" : "Afficher"}
+        </button>
+      </div>
+      {dejaRempli ? (
+        <span className={styles.aide}>Laissez vide pour conserver la valeur actuelle.</span>
+      ) : null}
+    </div>
+  );
+}
+
 /**
- * Saisie d'un client.
+ * Saisie d'une ligne du répertoire.
  *
- * À la création, le formulaire prend aussi l'accès principal — identifiant et
- * mot de passe — pour que noter un client tienne en un seul écran. Le mot de
- * passe est chiffré à l'enregistrement, comme partout ailleurs.
+ * Les champs suivent l'ordre exact des colonnes du tableau, pour qu'on
+ * retrouve à la saisie ce qu'on lit à l'écran. Les trois codes du compte
+ * PERNUM sont chiffrés à l'enregistrement.
  */
 export default function FormulaireClient({
   action,
   client,
   intitule,
   retour,
-  typesAcces = [],
   acces,
 }: {
   action: (precedent: EtatFiche, donnees: FormData) => Promise<EtatFiche>;
   client?: Client;
   intitule: string;
   retour: string;
-  typesAcces?: TypeAcces[];
   acces?: AccesExistant | null;
 }) {
   const [etat, envoyer] = useActionState<EtatFiche, FormData>(action, {});
-  const [voirPlus, setVoirPlus] = useState(false);
-  const [voirMdp, setVoirMdp] = useState(false);
   const [piece, setPiece] = useState<{ nom: string; taille: number } | null>(null);
   const f = etat.champs ?? {};
   const creation = !client;
@@ -73,7 +106,7 @@ export default function FormulaireClient({
 
         <div className={`${styles.champ} ${styles.champLarge} ${f.nom ? styles.champFaute : ""}`}>
           <label htmlFor="nom">
-            Nom du client <span className={styles.req}>*</span>
+            Nom et Prénom <span className={styles.req}>*</span>
           </label>
           <input
             id="nom"
@@ -81,7 +114,7 @@ export default function FormulaireClient({
             defaultValue={client?.nom ?? ""}
             required
             autoFocus={creation}
-            placeholder="SOGEBAT SARL, Marc Adjovi…"
+            placeholder="Hadi Landou"
           />
           {f.nom ? <span className={styles.faute}>{f.nom}</span> : null}
         </div>
@@ -93,13 +126,32 @@ export default function FormulaireClient({
             name="email"
             type="email"
             defaultValue={client?.email ?? ""}
-            placeholder="contact@exemple.bj"
+            placeholder="nom@exemple.com"
           />
           {f.email ? <span className={styles.faute}>{f.email}</span> : null}
         </div>
 
         <div className={styles.champ}>
-          <label htmlFor="telephone">Numéro de téléphone</label>
+          <label htmlFor="pernum_pernum">PERNUM</label>
+          <input
+            id="pernum_pernum"
+            name="pernum_pernum"
+            autoComplete="off"
+            defaultValue={acces?.pernum ?? ""}
+            placeholder="Numéro PERNUM"
+          />
+        </div>
+
+        <ChampCode nom="pernum_masterpin" libelle="MasterPin" dejaRempli={acces?.masterpin ?? false} />
+        <ChampCode nom="pernum_verificon" libelle="Verificon" dejaRempli={acces?.verificon ?? false} />
+        <ChampCode
+          nom="pernum_motdepasse"
+          libelle="Mot de passe"
+          dejaRempli={acces?.motDePasse ?? false}
+        />
+
+        <div className={styles.champ}>
+          <label htmlFor="telephone">Numéro de tél</label>
           <input
             id="telephone"
             name="telephone"
@@ -108,78 +160,13 @@ export default function FormulaireClient({
           />
         </div>
 
-        {typesAcces.length ? (
-          <>
-            <div className={styles.separateur}>
-              <span>Compte d&apos;accès</span>
-            </div>
-
-            <div className={styles.champ}>
-              <label htmlFor="acces_type">Type de compte</label>
-              <select
-                id="acces_type"
-                name="acces_type"
-                defaultValue={acces?.code ?? "PERNUM"}
-              >
-                {typesAcces.map((t) => (
-                  <option key={t.code} value={t.code}>
-                    {t.libelle}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.champ}>
-              <label htmlFor="acces_identifiant">Identifiant</label>
-              <input
-                id="acces_identifiant"
-                name="acces_identifiant"
-                autoComplete="off"
-                defaultValue={acces?.identifiant ?? ""}
-                placeholder="Identifiant du compte"
-              />
-            </div>
-
-            <div className={`${styles.champ} ${styles.champLarge}`}>
-              <label htmlFor="acces_motdepasse">Mot de passe</label>
-              <div className={styles.enveloppeMdp}>
-                <input
-                  id="acces_motdepasse"
-                  name="acces_motdepasse"
-                  type={voirMdp ? "text" : "password"}
-                  autoComplete="new-password"
-                  spellCheck={false}
-                  placeholder={
-                    acces?.aMotDePasse
-                      ? "Enregistré — saisir pour remplacer"
-                      : "Il sera chiffré à l'enregistrement"
-                  }
-                />
-                <button
-                  type="button"
-                  className={styles.oeil}
-                  onClick={() => setVoirMdp((v) => !v)}
-                  aria-label={voirMdp ? "Masquer" : "Afficher"}
-                >
-                  {voirMdp ? "Masquer" : "Afficher"}
-                </button>
-              </div>
-              <span className={styles.aide}>
-                {acces?.aMotDePasse
-                  ? "Un mot de passe est déjà enregistré. Laissez ce champ vide pour le conserver."
-                  : "Laissez vide si ce client n'a pas de compte. D'autres accès et documents s'ajoutent depuis sa fiche."}
-              </span>
-            </div>
-          </>
-        ) : null}
-
         <div className={`${styles.champ} ${styles.champLarge}`}>
-          <label htmlFor="notes">Autres informations</label>
+          <label htmlFor="notes">Observation</label>
           <textarea
             id="notes"
             name="notes"
             defaultValue={client?.notes ?? ""}
-            placeholder="Ce qu'il est utile de savoir sur ce dossier."
+            placeholder="Ce qu'il est utile de retenir sur cette ligne."
           />
         </div>
 
@@ -193,8 +180,8 @@ export default function FormulaireClient({
               accept={ACCEPT_HTML}
               className={styles.inputFichier}
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                setPiece(f ? { nom: f.name, taille: f.size } : null);
+                const fichier = e.target.files?.[0];
+                setPiece(fichier ? { nom: fichier.name, taille: fichier.size } : null);
               }}
             />
             {piece ? (
@@ -214,49 +201,6 @@ export default function FormulaireClient({
             <span className={styles.faute}>Ce fichier dépasse 5 Mo et sera refusé.</span>
           ) : null}
         </div>
-
-        {/* les champs plus rares restent disponibles, sans encombrer l'écran */}
-        {voirPlus || !creation ? (
-          <>
-            <div className={styles.champ}>
-              <label htmlFor="ville">Ville</label>
-              <input id="ville" name="ville" defaultValue={client?.ville ?? ""} placeholder="Cotonou" />
-            </div>
-
-            <div className={styles.champ}>
-              <label htmlFor="adresse">Adresse</label>
-              <input id="adresse" name="adresse" defaultValue={client?.adresse ?? ""} />
-            </div>
-
-            <div className={styles.champ}>
-              <label htmlFor="type">Type de client</label>
-              <select id="type" name="type" defaultValue={client?.type ?? "societe"}>
-                <option value="societe">Société</option>
-                <option value="particulier">Particulier</option>
-              </select>
-            </div>
-
-            <div className={styles.champ}>
-              <label htmlFor="statut">Statut</label>
-              <select
-                id="statut"
-                name="statut"
-                defaultValue={client?.statut === "inactif" ? "inactif" : "actif"}
-              >
-                <option value="actif">Actif</option>
-                <option value="inactif">Inactif</option>
-              </select>
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            className={`${styles.champLarge} ${styles.plus}`}
-            onClick={() => setVoirPlus(true)}
-          >
-            + Ville, adresse, type de client
-          </button>
-        )}
       </div>
 
       <div className={styles.pied}>

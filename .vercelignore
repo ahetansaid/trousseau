@@ -5,3 +5,13 @@ docs/
 scripts/
 drizzle.config.ts
 drizzle/
+
+# Secrets : jamais televerses. Les deux variables se declarent dans les
+# reglages du projet Vercel, pas dans le depot.
+.env
+.env.*
+!.env.example
+
+# Artefacts de build locaux : Vercel reconstruit a partir des sources.
+.next/
+tsconfig.tsbuildinfo
