@@ -4,7 +4,7 @@ import { eq, ne, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { typeElement, element } from "@/lib/db/schema";
+import { typeElement } from "@/lib/db/schema";
 import { exigerAdmin, estInterdit } from "@/lib/auth/garde";
 import { noter } from "@/lib/journal";
 import { ACTIONS, type ChampDefinition, type TypeChamp } from "@/lib/types";
@@ -211,12 +211,4 @@ export async function basculerType(id: number): Promise<EtatType> {
 
   revalidatePath("/administration");
   return {};
-}
-
-export async function compterUsages(typeId: number): Promise<number> {
-  const lignes = await db
-    .select({ id: element.id })
-    .from(element)
-    .where(eq(element.typeElementId, typeId));
-  return lignes.length;
 }

@@ -28,8 +28,13 @@ function verifier(intitule: string, ok: boolean, detail = "") {
   if (!ok) echecs++;
 }
 
-const MOT_DE_PASSE_TEST = "Bj!2026#Sog4bat-TEST";
-const CODE_TEST = "4417-TEST";
+/*
+  Tirées au hasard à chaque exécution plutôt qu'écrites en dur. Une valeur en
+  clair dans un fichier suivi finit dans le dépôt public — et celle-ci était
+  réellement écrite dans la base visée par le script.
+*/
+const MOT_DE_PASSE_TEST = "verif-" + randomBytes(9).toString("base64url");
+const CODE_TEST = "verif-" + randomBytes(6).toString("base64url");
 
 async function main() {
   console.log("\nÉtape E3 — types et éléments\n");

@@ -46,6 +46,15 @@ export async function GET(_requete: Request, contexte: { params: Promise<{ id: s
       "content-length": String(octets.length),
       "content-disposition": `inline; filename="${encodeURIComponent(f.nom)}"`,
       "cache-control": "private, no-store",
+      /*
+        Seul endroit de l'application qui restitue des octets fournis par un
+        tiers. Le type est déjà contraint par une liste blanche au dépôt, mais
+        nosniff interdit au navigateur de deviner autre chose que ce qui est
+        annoncé, et la politique ci-dessous empêche tout script de s'exécuter
+        si un fichier passait malgré tout au travers.
+      */
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; img-src 'self'; object-src 'none'; sandbox",
     },
   });
 }

@@ -7,9 +7,23 @@
  * accents ressortent en caractères illisibles.
  */
 
+/**
+ * Une cellule commençant par =, +, - ou @ est évaluée comme une formule par
+ * Excel et LibreOffice. La citation CSV ne protège de rien : le tableur retire
+ * les guillemets avant d'évaluer. Une observation piégée pourrait donc, à la
+ * simple ouverture du fichier, exfiltrer les colonnes voisines vers un domaine
+ * tiers — sur le poste de celui qui exporte, pas de celui qui a saisi.
+ *
+ * L'apostrophe de tête force le traitement en texte. Elle ne s'affiche pas
+ * dans la grille.
+ */
+function neutraliserFormule(texte: string): string {
+  return /^[=+\-@\t\r]/.test(texte) ? "'" + texte : texte;
+}
+
 function echapper(valeur: unknown): string {
   if (valeur === null || valeur === undefined) return "";
-  const texte = String(valeur);
+  const texte = neutraliserFormule(String(valeur));
   if (/[";\n\r]/.test(texte)) return `"${texte.replace(/"/g, '""')}"`;
   return texte;
 }
