@@ -216,3 +216,19 @@
   .projecteur, .halo, .bulle { transition: none; }
   .halo::after { animation: none; }
 }
+
+/* Sur petit écran la bulle se pose en bas, pleine largeur : la placer à côté
+   d'une cible n'aurait pas de sens quand l'écran fait 380 px de large. */
+@media (max-width: 52rem) {
+  .bulle {
+    top: auto !important;
+    left: .6rem !important;
+    right: .6rem;
+    bottom: 5rem;
+    width: auto;
+  }
+  .pointe { display: none; }
+  .bulleCentree { width: min(24rem, calc(100vw - 1.6rem)); }
+  .actions { flex-wrap: wrap; }
+  .actions .btn { flex: 1; }
+}

@@ -423,3 +423,51 @@
   white-space: nowrap;
 }
 .pieceInfo { font-size: .74rem; color: var(--sourdine); }
+
+/* ═══════════ petit écran ═══════════ */
+
+@media (max-width: 52rem) {
+  .zone { max-width: none; }
+
+  .titre { font-size: 1.35rem; margin-bottom: 1rem; }
+
+  /* le formulaire passe en une seule colonne, avec des cibles plus hautes */
+  .form {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.1rem 1rem;
+  }
+  .champ input,
+  .champ select,
+  .champ textarea {
+    padding: .68rem .8rem;
+    /* 16 px empêche le zoom automatique de Safari à la mise au point */
+    font-size: 16px;
+  }
+  .enveloppeMdp input { padding-right: 5.4rem; }
+
+  .pied {
+    padding: .9rem 1rem;
+    position: sticky;
+    bottom: 0;
+    gap: .5rem;
+  }
+  .pied .btn { flex: 1; text-align: center; }
+
+  .depot { padding: 1.2rem 1rem; }
+
+  /* en-tête de fiche : le jeton passe au-dessus du nom */
+  .enTete { padding: 1.1rem 1rem; gap: 1rem; }
+  .identite { gap: .85rem; }
+  .jeton { width: 44px; height: 44px; border-radius: 10px; font-size: .95rem; }
+  .nom { font-size: 1.35rem; }
+  .attrs { gap: .3rem 1rem; font-size: .8rem; }
+  .actions { width: 100%; }
+  .actions .btn { flex: 1; text-align: center; }
+
+  .pieces { grid-template-columns: 1fr; }
+
+  .onglets { overflow-x: auto; }
+  .elItem { grid-template-columns: 1fr; gap: .45rem; padding: .8rem .9rem; }
+  .elEcheance { justify-self: start; }
+}

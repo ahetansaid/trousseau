@@ -276,3 +276,10 @@
     color: var(--sourdine);
   }
 }
+
+/* champs plus hauts au doigt, et pas de zoom automatique sous Safari */
+@media (max-width: 54rem) {
+  .champ input { padding: .72rem .85rem; font-size: 16px; }
+  .valider { padding: .78rem 1rem; font-size: .95rem; }
+  .oeil { font-size: .78rem; padding: .3rem .45rem; }
+}

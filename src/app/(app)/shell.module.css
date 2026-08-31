@@ -1,8 +1,18 @@
+/* ═══════════════════════════════════════════════
+   Ossature. Trois dispositions :
+   — grand écran : rail latéral fixe
+   — tablette    : rail rétréci, libellés conservés
+   — téléphone   : en-tête haut, onglets bas,
+                   réglages dans un panneau
+   ═══════════════════════════════════════════════ */
+
 .app {
   display: grid;
   grid-template-columns: 244px 1fr;
   min-height: 100vh;
 }
+
+/* ── rail latéral ── */
 
 .rail {
   background: var(--surface);
@@ -28,10 +38,9 @@
 .lien {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
+  gap: .65rem;
   padding: .55rem .68rem;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--sourdine);
   font-weight: 500;
   text-decoration: none;
@@ -50,6 +59,11 @@
   background: var(--accent);
   border-radius: 0 3px 3px 0;
 }
+
+.icone { display: grid; place-items: center; flex: none; }
+.icone svg { width: 17px; height: 17px; }
+
+/* ── pied du rail : réglages ── */
 
 .pied {
   margin-top: auto;
@@ -71,7 +85,7 @@
 .bascule {
   display: flex;
   border: 1px solid var(--trait);
-  border-radius: 7px;
+  border-radius: 8px;
   padding: 2px;
   background: var(--surface-2);
   gap: 2px;
@@ -81,11 +95,11 @@
   flex: 1;
   border: 0;
   background: none;
-  padding: .35rem .3rem;
+  padding: .38rem .3rem;
   cursor: pointer;
   font-size: .76rem;
   color: var(--sourdine);
-  border-radius: 5px;
+  border-radius: 6px;
   transition: background .25s var(--ressort), color .25s, box-shadow .25s;
 }
 .bascule button:hover { color: var(--encre); }
@@ -95,8 +109,28 @@
   font-weight: 600;
   box-shadow: var(--om-1);
 }
-.qui { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
-.quiNom { font-weight: 600; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.qui {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 8px;
+  padding: .35rem 0;
+  transition: opacity .2s;
+}
+.qui:hover { opacity: .88; }
+.qui:hover .quiNom { color: var(--accent); }
+.quiNom {
+  font-weight: 600;
+  font-size: .85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .2s;
+}
 .role {
   font-size: .64rem;
   letter-spacing: .1em;
@@ -107,11 +141,12 @@
 .roleAdmin { color: var(--accent); }
 
 .sortir {
+  width: 100%;
   border: 1px solid var(--trait);
   background: var(--surface);
   color: var(--sourdine);
-  border-radius: 7px;
-  padding: .4rem .6rem;
+  border-radius: 8px;
+  padding: .45rem .6rem;
   cursor: pointer;
   font-size: .8rem;
   transition: background .2s, color .2s, border-color .2s;
@@ -120,15 +155,151 @@
 
 .contenu { padding: 1.9rem 2.1rem 4rem; min-width: 0; }
 
-@media (max-width: 62rem) {
-  .app { grid-template-columns: 1fr; }
-  .rail { position: static; height: auto; }
-  .nav { flex-direction: row; flex-wrap: wrap; padding-bottom: .8rem; }
-  .actif::before { display: none; }
-  .contenu { padding: 1.3rem 1rem 3rem; }
+/* ── éléments réservés au petit écran ── */
+
+.enteteMobile { display: none; }
+.navBasse { display: none; }
+.panneau { display: none; }
+.voile { display: none; }
+
+/* ═══════════ tablette ═══════════ */
+
+@media (max-width: 68rem) {
+  .app { grid-template-columns: 208px 1fr; }
+  .contenu { padding: 1.5rem 1.4rem 4rem; }
+  .marque { padding: 1.1rem 1rem .9rem; }
+  .nom { font-size: 1.25rem; }
+  .lien { font-size: .89rem; padding: .5rem .6rem; }
 }
 
-/* le bloc d'identité mène au compte */
-.qui:hover .quiNom { color: var(--accent); }
-.qui { text-decoration: none; color: inherit; border-radius: 6px; transition: opacity .2s; }
-.qui:hover { opacity: .9; }
+/* ═══════════ téléphone ═══════════ */
+
+@media (max-width: 52rem) {
+  .app {
+    grid-template-columns: 1fr;
+    /* place pour l'en-tête fixe et les onglets du bas */
+    padding-top: 3.5rem;
+    padding-bottom: 4.2rem;
+  }
+
+  .rail { display: none; }
+
+  .contenu { padding: 1.1rem .9rem 1.5rem; }
+
+  /* en-tête fixe */
+  .enteteMobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: 3.5rem;
+    padding: 0 .9rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--trait);
+    backdrop-filter: blur(8px);
+  }
+  .marqueMobile {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    letter-spacing: -.012em;
+  }
+  .boutonPanneau {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--trait);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--sourdine);
+    cursor: pointer;
+    transition: color .2s, background .2s;
+  }
+  .boutonPanneau:hover { color: var(--encre); background: var(--surface); }
+
+  /* onglets du bas, à portée de pouce */
+  .navBasse {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-top: 1px solid var(--trait);
+    padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom));
+  }
+  .ongletBas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .18rem;
+    padding: .4rem .2rem;
+    border-radius: 9px;
+    color: var(--sourdine);
+    text-decoration: none;
+    transition: color .2s, background .2s;
+  }
+  .ongletBas:active { background: var(--surface-2); }
+  .ongletBas .icone svg { width: 20px; height: 20px; }
+  .ongletTexte { font-size: .64rem; letter-spacing: .01em; }
+  .ongletActif { color: var(--accent); }
+  .ongletActif .ongletTexte { font-weight: 600; }
+
+  /* panneau des réglages */
+  .voile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(8, 20, 31, .5);
+    animation: paraitreVoile .22s ease both;
+  }
+  @keyframes paraitreVoile {
+    from { opacity: 0; }
+  }
+
+  .panneau {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 51;
+    width: min(20rem, 86vw);
+    background: var(--surface);
+    border-left: 1px solid var(--trait);
+    box-shadow: var(--om-3);
+    animation: glisserPanneau .32s var(--ressort) both;
+  }
+  @keyframes glisserPanneau {
+    from { transform: translateX(100%); }
+  }
+
+  .panneauTete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--trait);
+  }
+  .panneauCorps {
+    padding: 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau, .voile { animation: none; }
+}

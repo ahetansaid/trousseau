@@ -416,3 +416,110 @@
 }
 .quadrille tbody tr:hover .numeroLigne { color: var(--encre); }
 .quadrille .numeroLigne .enteteFixe { text-align: center; padding-left: 0; padding-right: 0; }
+
+/* ═══════════════════════════════════════════════
+   Petit écran : le tableau devient une pile de
+   cartes. Chaque cellule reprend son en-tête de
+   colonne comme libellé, ce qui évite de dupliquer
+   le balisage et garde l'interactivité intacte —
+   les boutons de révélation et d'action restent
+   les mêmes.
+   ═══════════════════════════════════════════════ */
+
+@media (max-width: 52rem) {
+  .outils { gap: .5rem; }
+  .champRecherche { max-width: none; min-width: 0; flex: 1 1 100%; }
+  .espace { display: none; }
+  .exporter, .ajouter { flex: 1 1 auto; justify-content: center; }
+
+  .cadre { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+  .defile { overflow: visible; }
+
+  .quadrille,
+  .quadrille tbody,
+  .quadrille tr,
+  .quadrille td {
+    display: block;
+    width: auto;
+  }
+  .quadrille thead { display: none; }
+
+  .quadrille tbody tr {
+    background: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: 12px;
+    box-shadow: var(--om-1);
+    margin-bottom: .7rem;
+    overflow: hidden;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+  .quadrille tbody tr:nth-child(even) td { background: transparent; }
+  .quadrille tbody tr:hover td { background: transparent; }
+
+  .quadrille tbody td {
+    display: grid;
+    grid-template-columns: 7.2rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: .4rem .7rem;
+    padding: .55rem .9rem;
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    white-space: normal;
+    background: transparent;
+  }
+  .quadrille tbody td::before {
+    content: attr(data-libelle);
+    font-size: .64rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--sourdine);
+  }
+  .quadrille tbody td:last-child { border-bottom: 0; }
+
+  /* le numéro de ligne devient une pastille, pas une ligne du tableau */
+  .quadrille tbody .numeroLigne {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* le nom fait office d'en-tête de carte */
+  .quadrille tbody .cellulePrincipale {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--surface-2);
+    padding: .75rem .9rem;
+    border-bottom: 1px solid var(--trait);
+  }
+  .quadrille tbody .cellulePrincipale::before { content: none; }
+  .quadrille tbody .cellulePrincipale .lien { font-size: 1rem; }
+
+  /* les actions se posent en pied de carte, alignées à droite */
+  .quadrille tbody .colonneActions {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    background: var(--surface-2);
+    padding: .55rem .7rem;
+    border-left: 0;
+  }
+  .quadrille tbody .colonneActions::before { content: none; }
+
+  .notes { max-width: none; white-space: normal; }
+
+  .pied {
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    margin-top: .3rem;
+    gap: .5rem 1rem;
+    font-size: .72rem;
+  }
+
+  /* la valeur révélée peut être longue : qu'elle passe à la ligne */
+  .secretOuvert { flex-wrap: wrap; }
+  .secretOuvert code { white-space: normal; word-break: break-all; }
+}

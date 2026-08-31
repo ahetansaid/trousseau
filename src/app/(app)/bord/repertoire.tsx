@@ -173,9 +173,9 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
               <tbody>
                 {triees.map((l, i) => (
                   <tr key={l.id} style={{ "--i": i } as React.CSSProperties}>
-                    <td className={`${styles.colle} ${styles.numeroLigne}`}>{i + 1}</td>
+                    <td className={`${styles.colle} ${styles.numeroLigne}`} data-libelle="#">{i + 1}</td>
 
-                    <td>
+                    <td data-libelle="Nom et Prénom" className={styles.cellulePrincipale}>
                       <Link href={`/clients/${l.id}`} className={styles.lien}>
                         {l.nom}
                       </Link>
@@ -189,7 +189,7 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                       ) : null}
                     </td>
 
-                    <td>
+                    <td data-libelle="Email">
                       {l.email ? (
                         <a href={`mailto:${l.email}`} className={styles.lienDoux}>
                           {l.email}
@@ -199,11 +199,11 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                       )}
                     </td>
 
-                    <td className={styles.mono}>
+                    <td className={styles.mono} data-libelle="PERNUM">
                       {l.pernum ?? <span className={styles.faible}>—</span>}
                     </td>
 
-                    <td>
+                    <td data-libelle="MasterPin">
                       <CelluleSecret
                         elementId={l.elementId}
                         cle="masterpin"
@@ -211,7 +211,7 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                         admin={admin}
                       />
                     </td>
-                    <td>
+                    <td data-libelle="Verificon">
                       <CelluleSecret
                         elementId={l.elementId}
                         cle="verificon"
@@ -219,7 +219,7 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                         admin={admin}
                       />
                     </td>
-                    <td>
+                    <td data-libelle="Mot de passe">
                       <CelluleSecret
                         elementId={l.elementId}
                         cle="mot_de_passe"
@@ -228,7 +228,7 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                       />
                     </td>
 
-                    <td className={styles.mono}>
+                    <td className={styles.mono} data-libelle="Numéro de tél">
                       {l.telephone ? (
                         <a href={`tel:${l.telephone.replace(/\s/g, "")}`} className={styles.lienDoux}>
                           {l.telephone}
@@ -238,12 +238,12 @@ export default function Repertoire({ lignes, admin }: { lignes: LigneBord[]; adm
                       )}
                     </td>
 
-                    <td className={styles.notes} title={l.observation ?? ""}>
+                    <td className={styles.notes} title={l.observation ?? ""} data-libelle="Observation">
                       {l.observation || <span className={styles.faible}>—</span>}
                     </td>
 
                     {admin ? (
-                      <td className={styles.colonneActions}>
+                      <td className={styles.colonneActions} data-libelle="Actions">
                         <ActionsLigne id={l.id} nom={l.nom} />
                       </td>
                     ) : null}

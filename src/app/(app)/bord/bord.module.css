@@ -128,3 +128,9 @@
   max-width: 66ch;
   line-height: 1.65;
 }
+
+@media (max-width: 52rem) {
+  .large, .zone { max-width: none; }
+  .tete { margin-bottom: 1rem; }
+  .tete h1 { font-size: 1.35rem; }
+}

@@ -117,3 +117,12 @@
 }
 .erreur { background: var(--critique-doux); color: var(--critique); }
 .succes { background: var(--ok-doux); color: var(--ok); }
+
+@media (max-width: 52rem) {
+  .zone { max-width: none; }
+  .titre { font-size: 1.35rem; }
+  .form { padding: 1.1rem 1rem; }
+  .champ input { padding: .68rem .8rem; font-size: 16px; }
+  .enveloppe input { padding-right: 5.4rem; }
+  .valider { padding: .72rem 1rem; }
+}
